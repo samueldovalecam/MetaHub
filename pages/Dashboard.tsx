@@ -153,27 +153,44 @@ export const Dashboard = () => {
     }
   }, [session]);
 
-  // Check for Stripe success return
+  // Check for Stripe success return.
+  // The plan is ONLY changed by the stripe-webhook Edge Function (server side).
+  // Here we just wait for the webhook to update the profile and re-read it.
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
-    if (query.get('success') === 'true' && session?.user) {
-      // Update local state
-      setUser(prev => ({ ...prev, plan: 'basic' }));
+    if (query.get('success') !== 'true' || !session?.user) return;
 
-      // Persist to Supabase
-      supabase.from('profiles').upsert({
-        id: session.user.id,
-        email: session.user.email,
-        plan: 'basic',
-        updated_at: new Date().toISOString()
-      }).then(({ error }) => {
-        if (error) console.error('Error saving profile:', error);
-      });
+    let cancelled = false;
+    const userId = session.user.id;
 
-      alert('Parabéns! Seu Plano Pro foi ativado com sucesso e salvo em sua conta.');
-      // Clean URL
+    const finish = (message: string) => {
+      // Clean URL so a refresh doesn't repeat this
       window.history.replaceState({}, '', window.location.pathname);
-    }
+      alert(message);
+    };
+
+    const waitForPlan = async () => {
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const { data } = await supabase
+          .from('profiles')
+          .select('plan')
+          .eq('id', userId)
+          .single();
+        if (cancelled) return;
+
+        if (data?.plan === 'basic') {
+          setUser(prev => ({ ...prev, plan: 'basic' }));
+          finish('Parabéns! Seu Plano Pro foi ativado com sucesso.');
+          return;
+        }
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        if (cancelled) return;
+      }
+      finish('Recebemos seu pagamento e o Plano Pro está sendo ativado. Atualize a página em alguns minutos.');
+    };
+
+    waitForPlan();
+    return () => { cancelled = true; };
   }, [session]);
 
   if (loading) {
@@ -239,7 +256,12 @@ export const Dashboard = () => {
 
       if (error) {
         console.error('Error creating indicator:', error);
-        alert('Erro ao criar indicador');
+        if (error.message?.includes('LIMITE_PLANO_GRATIS')) {
+          setShowIndicatorModal(false);
+          setShowUpgradeModal(true);
+        } else {
+          alert('Erro ao criar indicador');
+        }
       } else {
         fetchIndicators();
         setShowIndicatorModal(false);
