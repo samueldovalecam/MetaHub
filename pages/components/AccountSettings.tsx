@@ -57,7 +57,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
             </div>
             <div>
               <h4 className="font-medium text-gray-800">Receber resumo semanal</h4>
-              <p className="text-sm text-gray-500">Pendências e Atrasos (via WhatsApp)</p>
+              <p className="text-sm text-gray-500">Pendências e Atrasos via WhatsApp (em breve)</p>
             </div>
           </div>
 
@@ -162,7 +162,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
             </li>
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-green-500"><CheckCircle2 className="w-4 h-4" /></div>
-              <span>Notificações via WhatsApp (ações pendentes)</span>
+              <span>Notificações via WhatsApp (em breve)</span>
             </li>
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-blue-500"><CheckCircle2 className="w-4 h-4" /></div>

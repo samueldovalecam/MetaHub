@@ -101,7 +101,7 @@ export const LandingPage = () => {
                         <FeatureCard
                             icon={<Layout className="w-8 h-8 text-purple-600" />}
                             title="Planos de Ação"
-                            description="Quebre grandes objetivos em tarefas que podem ser enviadas no seu WhatsApp."
+                            description="Quebre grandes objetivos em tarefas com responsável e prazo, e acompanhe o que já foi feito."
                         />
                         <FeatureCard
                             icon={<BarChart3 className="w-8 h-8 text-green-600" />}
@@ -142,7 +142,9 @@ export const LandingPage = () => {
                         <span className="text-gray-400 font-medium">Supgest © 2026</span>
                     </div>
                     <div className="flex gap-8 text-md text-green-500">
-                        <a className="hover:text-gray-900 transition-colors">WhatsApp: (31) 97246-6747</a>
+                        <a href="https://wa.me/5531972466747" target="_blank" rel="noopener" className="hover:text-gray-900 transition-colors">WhatsApp: (31) 97246-6747</a>
+                        <a href="/termos" className="text-gray-500 hover:text-gray-900 transition-colors">Termos de Uso</a>
+                        <a href="/privacidade" className="text-gray-500 hover:text-gray-900 transition-colors">Privacidade</a>
                     </div>
                 </div>
             </footer>

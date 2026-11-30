@@ -15,6 +15,26 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+
+  const handleForgotPassword = async () => {
+    setError(null);
+    setInfo(null);
+    if (!email) {
+      setError('Digite seu e-mail no campo acima e clique de novo em "Esqueci minha senha".');
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/redefinir-senha`,
+    });
+    setLoading(false);
+    if (error) {
+      setError('Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos.');
+    } else {
+      setInfo('Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha. Confira também a caixa de spam.');
+    }
+  };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value.replace(/\D/g, '');
@@ -34,6 +54,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setInfo(null);
 
     try {
       if (isRegistering) {
@@ -81,8 +102,11 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
               {error}
             </div>
           )}
-
-
+          {info && (
+            <div className="p-3 text-sm text-green-700 bg-green-50 rounded-lg border border-green-100">
+              {info}
+            </div>
+          )}
 
           {isRegistering && (
             <div>
@@ -136,7 +160,12 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
             />
             {!isRegistering && (
               <div className="flex justify-end mt-2">
-                <button type="button" className="text-xs text-blue-600 hover:text-blue-800 hover:underline">
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={loading}
+                  className="text-xs text-blue-600 hover:text-blue-800 hover:underline disabled:opacity-50"
+                >
                   Esqueci minha senha
                 </button>
               </div>
@@ -150,11 +179,19 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isRegistering ? 'Cadastrar' : 'Entrar')}
           </button>
+          {isRegistering && (
+            <p className="text-xs text-gray-500 text-center">
+              Ao se cadastrar, você concorda com os{' '}
+              <a href="/termos" target="_blank" rel="noopener" className="text-blue-600 hover:underline">Termos de Uso</a>
+              {' '}e a{' '}
+              <a href="/privacidade" target="_blank" rel="noopener" className="text-blue-600 hover:underline">Política de Privacidade</a>.
+            </p>
+          )}
         </form>
 
         <div className="mt-6 text-center">
           <button
-            onClick={() => setIsRegistering(!isRegistering)}
+            onClick={() => { setIsRegistering(!isRegistering); setError(null); setInfo(null); }}
             className="text-sm text-blue-600 hover:text-blue-800 font-medium transition-colors"
           >
             {isRegistering ? 'Já tem uma conta? Entre aqui' : 'Não tem conta? Cadastre-se'}
