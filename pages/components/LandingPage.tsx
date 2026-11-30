@@ -22,7 +22,7 @@ export const LandingPage = () => {
                             Entrar
                         </button>
                         <button
-                            onClick={() => navigate('/login')}
+                            onClick={() => navigate('/cadastro')}
                             className="bg-blue-600 hover:bg-blue-700 text-white px-4 md:px-5 py-2 md:py-2.5 rounded-full font-medium text-sm transition-all shadow-lg shadow-blue-200 hover:shadow-blue-300 transform hover:-translate-y-0.5"
                         >
                             Começar Agora
@@ -52,7 +52,7 @@ export const LandingPage = () => {
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                         <button
-                            onClick={() => navigate('/login')}
+                            onClick={() => navigate('/cadastro')}
                             className="w-full sm:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-lg shadow-xl shadow-blue-200 hover:shadow-2xl hover:shadow-blue-300 transition-all transform hover:-translate-y-1"
                         >
                             Começar Gratuitamente
@@ -123,7 +123,7 @@ export const LandingPage = () => {
                         Crie sua conta gratuita hoje mesmo.
                     </p>
                     <button
-                        onClick={() => navigate('/login')}
+                        onClick={() => navigate('/cadastro')}
                         className="px-10 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-blue-500/30 transition-all transform hover:-translate-y-1"
                     >
                         Criar Conta Gratuita

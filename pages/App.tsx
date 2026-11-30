@@ -17,7 +17,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return <>{children}</>;
 };
 
-const LoginWrapper = () => {
+const LoginWrapper = ({ initialMode = 'login' }: { initialMode?: 'login' | 'register' }) => {
     const { session, loading } = useAuth();
 
     if (loading) return <div className="flex h-screen items-center justify-center bg-[#f8fafc]">Carregando...</div>;
@@ -26,7 +26,7 @@ const LoginWrapper = () => {
         return <Navigate to="/app" replace />;
     }
 
-    return <Login />;
+    return <Login initialMode={initialMode} />;
 };
 
 const App = () => {
@@ -35,6 +35,8 @@ const App = () => {
             <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginWrapper />} />
+                {/* Página de destino dos anúncios: abre direto no formulário de cadastro */}
+                <Route path="/cadastro" element={<LoginWrapper initialMode="register" />} />
                 <Route
                     path="/app"
                     element={

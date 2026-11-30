@@ -4,10 +4,11 @@ import { supabase } from '../lib/supabaseClient';
 
 interface LoginProps {
   onLogin?: (userData?: { email: string; phone?: string }) => void;
+  initialMode?: 'login' | 'register';
 }
 
-export const Login: React.FC<LoginProps> = () => {
-  const [isRegistering, setIsRegistering] = useState(false);
+export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
+  const [isRegistering, setIsRegistering] = useState(initialMode === 'register');
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
