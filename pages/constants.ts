@@ -12,7 +12,10 @@ export const INITIAL_USER: UserProfile = {
 // TODO: Substitua pelo LINK DE PAGAMENTO gerado no painel do Stripe
 // Product Name: Plano Pro (Recorrente)
 // Price ID: Utilizando Link Gerado Manualmente
-export const STRIPE_CHECKOUT_URL = 'https://buy.stripe.com/00wcN5fiS4L62Lg0dI4wM00';
+// Link de pagamento do Plano Pro. Defina VITE_STRIPE_CHECKOUT_URL na hospedagem
+// com o link da conta Stripe da Supgest; o valor abaixo é o link antigo, usado só como fallback.
+export const STRIPE_CHECKOUT_URL: string =
+  ((import.meta as any).env || {}).VITE_STRIPE_CHECKOUT_URL || 'https://buy.stripe.com/00wcN5fiS4L62Lg0dI4wM00';
 
 export const INITIAL_INDICATORS: Indicator[] = [
   {

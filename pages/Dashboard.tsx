@@ -445,7 +445,7 @@ export const Dashboard = () => {
   };
 
   const handleUpdatePlan = (plan: PlanType) => {
-    if (STRIPE_CHECKOUT_URL.includes('BLOCKER')) {
+    if (!STRIPE_CHECKOUT_URL || !session?.user?.id) {
       alert('O link de pagamento ainda não foi configurado pelo administrador.');
       return;
     }

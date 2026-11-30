@@ -58,10 +58,11 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
 
     try {
       if (isRegistering) {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
+            emailRedirectTo: `${window.location.origin}/app`,
             data: {
               full_name: fullName,
               phone: phone,
@@ -72,7 +73,11 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
         if (typeof window !== 'undefined' && (window as any).fbq) {
           (window as any).fbq('track', 'CompleteRegistration');
         }
-        alert('Cadastro realizado com sucesso!');
+        if (!data.session) {
+          // Confirmação de e-mail ligada: a conta só entra depois de clicar no link.
+          setInfo(`Cadastro feito! Enviamos um link de confirmação para ${email}. Abra o e-mail e clique no link para entrar (confira também o spam).`);
+          setPassword('');
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -81,7 +86,13 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
         if (error) throw error;
       }
     } catch (err: any) {
-      setError(err.message || 'Ocorreu um erro ao tentar autenticar.');
+      const msg: string = err?.message || '';
+      const traducoes: Record<string, string> = {
+        'Invalid login credentials': 'E-mail ou senha incorretos.',
+        'Email not confirmed': 'Confirme seu e-mail antes de entrar. Procure o link que enviamos (confira também o spam).',
+        'User already registered': 'Já existe uma conta com esse e-mail. Use "Entrar" ou "Esqueci minha senha".',
+      };
+      setError(traducoes[msg] || msg || 'Ocorreu um erro ao tentar autenticar.');
     } finally {
       setLoading(false);
     }

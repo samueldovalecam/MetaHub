@@ -62,6 +62,18 @@ serve(async (req) => {
 });
 
 async function handleCheckoutSessionCompleted(session: any) {
+    // Só aceita checkouts do link de pagamento do Plano Pro (se configurado).
+    // Evita que vendas de outros produtos da mesma conta Stripe ativem o Pro.
+    const proPaymentLink = Deno.env.get("STRIPE_PRO_PAYMENT_LINK_ID");
+    if (proPaymentLink && session.payment_link !== proPaymentLink) {
+        console.log(`Checkout ignorado: payment_link ${session.payment_link} não é o do Plano Pro`);
+        return;
+    }
+    if (session.mode && session.mode !== "subscription") {
+        console.log(`Checkout ignorado: modo ${session.mode}`);
+        return;
+    }
+
     const userId = session.client_reference_id; // Passado no Metadata ou ClientReferenceId
     const subscriptionId = session.subscription;
     const customerId = session.customer;
@@ -110,7 +122,7 @@ async function handleSubscriptionUpdated(subscription: any) {
         await supabase.from("profiles").update({
             subscription_status: status,
             // Map stripe status to app plan
-            plan: status === 'active' ? 'basic' : 'free'
+            plan: (status === 'active' || status === 'trialing') ? 'basic' : 'free'
         }).eq("id", profile.id);
     }
 }
