@@ -1,5 +1,6 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { EmptyBoard } from './components/EmptyBoard';
 import { Sidebar } from './components/Sidebar';
 import { IndicatorCard } from './components/IndicatorCard';
 import { AccountSettings } from './components/AccountSettings';
@@ -8,7 +9,7 @@ import { IndicatorModal, UpgradeModal } from './components/Modals';
 // import { INITIAL_INDICATORS, INITIAL_USER } from './constants'; // Removed initial data import
 import { INITIAL_USER, STRIPE_CHECKOUT_URL, STRIPE_PORTAL_URL } from './constants';
 import { Indicator, PlanType, UserProfile, IndicatorUnit } from './types';
-import { Menu } from 'lucide-react';
+import { Menu, Loader2 } from 'lucide-react';
 import { supabase } from './lib/supabaseClient'; // Import supabase client
 
 import { useAuth } from './context/AuthContext';
@@ -26,6 +27,16 @@ export const Dashboard = () => {
     return true;
   });
   const [activeIndicatorId, setActiveIndicatorId] = useState<string | null>(null);
+  const [indicatorsLoaded, setIndicatorsLoaded] = useState(false);
+  const boardRef = useRef<HTMLDivElement>(null);
+
+  // Leva o quadro até o cartão do indicador escolhido na barra lateral.
+  const scrollToIndicator = (id: string) => {
+    setTimeout(() => {
+      const card = boardRef.current?.querySelector<HTMLElement>(`[data-indicator-id="${id}"]`);
+      card?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+    }, 50);
+  };
 
   // Modals State
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -117,6 +128,8 @@ export const Dashboard = () => {
 
     } catch (error) {
       console.error('Unexpected error fetching indicators:', error);
+    } finally {
+      setIndicatorsLoaded(true);
     }
   };
 
@@ -133,8 +146,8 @@ export const Dashboard = () => {
     if (data) {
       setUser(prev => ({
         ...prev,
-        name: data.full_name || prev.name,
-        phone: data.phone || prev.phone,
+        name: data.full_name || session.user.user_metadata?.full_name || prev.name,
+        phone: data.phone || '',
         plan: data.plan as PlanType,
         whatsappNotifications: data.whatsapp_notifications
       }));
@@ -477,12 +490,20 @@ export const Dashboard = () => {
     window.location.href = finalUrl;
   };
 
-  const handleToggleNotifications = () => {
-    if (user.plan === 'free') {
-      setShowUpgradeModal(true);
-      return;
+  // Salva nome e telefone. Plano, e-mail e dados da Stripe são protegidos no
+  // banco (trigger protege_colunas_plano), então só esses dois campos vão.
+  const handleSaveProfile = async ({ name, phone }: { name: string; phone: string }) => {
+    if (!session?.user) return false;
+    const { error } = await supabase
+      .from('profiles')
+      .update({ full_name: name, phone: phone || null, updated_at: new Date().toISOString() })
+      .eq('id', session.user.id);
+    if (error) {
+      console.error('Error saving profile:', error);
+      return false;
     }
-    setUser(prev => ({ ...prev, whatsappNotifications: !prev.whatsappNotifications }));
+    setUser(prev => ({ ...prev, name, phone }));
+    return true;
   };
 
   return (
@@ -526,6 +547,7 @@ export const Dashboard = () => {
             activeIndicatorId={activeIndicatorId}
             onSelectIndicator={(id) => {
               setActiveIndicatorId(id);
+              scrollToIndicator(id);
               if (window.innerWidth < 768) setIsSidebarOpen(false); // Close on mobile after selection
             }}
             userPlan={user.plan}
@@ -540,6 +562,7 @@ export const Dashboard = () => {
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              aria-label={isSidebarOpen ? 'Fechar menu' : 'Abrir menu'}
               className="p-2 hover:bg-gray-100 rounded-full text-gray-600"
             >
               <Menu className="w-6 h-6" />
@@ -556,8 +579,14 @@ export const Dashboard = () => {
 
         {/* Content Area */}
         <main className="flex-1 overflow-hidden relative">
-          {currentView === 'board' ? (
-            <div className="h-full w-full overflow-x-auto overflow-y-hidden p-6">
+          {currentView === 'board' && !indicatorsLoaded ? (
+            <div className="h-full flex items-center justify-center text-gray-500 gap-2">
+              <Loader2 className="w-5 h-5 animate-spin" /> Carregando seus indicadores…
+            </div>
+          ) : currentView === 'board' && indicators.length === 0 ? (
+            <EmptyBoard onCreate={handleOpenCreateModal} />
+          ) : currentView === 'board' ? (
+            <div ref={boardRef} className="h-full w-full overflow-x-auto overflow-y-hidden p-3 sm:p-6 snap-x snap-mandatory sm:snap-none scroll-px-3">
               <div className="inline-flex h-full pb-4">
                 {indicators.map(indicator => (
                   <IndicatorCard
@@ -577,7 +606,7 @@ export const Dashboard = () => {
                 ))}
 
                 {/* Ghost Button for Add */}
-                <div className="min-w-[340px] w-[340px] h-12 mx-2 flex items-center justify-center">
+                <div className="w-[calc(100vw-2.25rem)] sm:w-[340px] shrink-0 h-12 mx-1.5 sm:mx-2 snap-start flex items-center justify-center">
                   <button
                     onClick={handleOpenCreateModal}
                     className="flex items-center gap-2 text-gray-400 hover:text-blue-600 transition-colors px-4 py-2 rounded-full bg-gray-100 hover:bg-blue-50"
@@ -594,7 +623,7 @@ export const Dashboard = () => {
                 user={user}
                 onUpdatePlan={handleUpdatePlan}
                 onManageSubscription={handleManageSubscription}
-                onToggleNotifications={handleToggleNotifications}
+                onSaveProfile={handleSaveProfile}
                 indicatorCount={indicators.length}
               />
               <div className="p-6">

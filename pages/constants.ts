@@ -2,9 +2,9 @@
 import { Indicator, UserProfile } from './types';
 
 export const INITIAL_USER: UserProfile = {
-  name: 'Usuário Supgest',
-  email: 'usuario@supgest.com',
-  phone: '(11) 99999-9999',
+  name: '',
+  email: '',
+  phone: '',
   plan: 'free',
   whatsappNotifications: false,
 };

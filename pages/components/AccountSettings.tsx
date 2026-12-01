@@ -1,85 +1,119 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { UserProfile, PlanType } from '../types';
-import { CheckCircle2, XCircle, Zap, Lock } from 'lucide-react';
+import { CheckCircle2, XCircle, Zap, Loader2, MessageCircle } from 'lucide-react';
 
 interface AccountSettingsProps {
   user: UserProfile;
   onUpdatePlan: (plan: PlanType) => void;
   onManageSubscription: () => void;
-  onToggleNotifications: () => void;
+  onSaveProfile: (data: { name: string; phone: string }) => Promise<boolean>;
   indicatorCount: number;
 }
 
-export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdatePlan, onManageSubscription, onToggleNotifications, indicatorCount }) => {
+// Mesma máscara do cadastro: (31) 99999-9999
+const formatPhone = (raw: string) => {
+  let value = raw.replace(/\D/g, '').slice(0, 11);
+  if (value.length > 2) value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
+  if (value.length > 10) value = `${value.slice(0, 10)}-${value.slice(10)}`;
+  return value;
+};
+
+const inputClass =
+  'w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500';
+
+export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdatePlan, onManageSubscription, onSaveProfile, indicatorCount }) => {
   const isPro = user.plan === 'basic';
+  const [name, setName] = useState(user.name);
+  const [phone, setPhone] = useState(user.phone || '');
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'ok' | 'erro'>('idle');
+
+  // Atualiza o formulário quando o perfil termina de carregar.
+  useEffect(() => {
+    setName(user.name);
+    setPhone(user.phone || '');
+  }, [user.name, user.phone]);
+
+  const changed = name.trim() !== user.name || phone !== (user.phone || '');
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setSaving(true);
+    setStatus('idle');
+    const ok = await onSaveProfile({ name: name.trim(), phone });
+    setSaving(false);
+    setStatus(ok ? 'ok' : 'erro');
+  };
+
   return (
-    <div className="max-w-4xl mx-auto p-8">
+    <div className="max-w-4xl mx-auto p-4 sm:p-8">
       <h2 className="text-2xl font-semibold text-gray-800 mb-6">Minha Conta</h2>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+      <form onSubmit={handleSave} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
         <h3 className="text-lg font-medium text-gray-700 mb-4">Dados Cadastrais</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-gray-500 mb-1">Nome</label>
+            <label htmlFor="conta-nome" className="block text-sm font-medium text-gray-500 mb-1">Nome</label>
             <input
+              id="conta-nome"
               type="text"
-              value={user.name}
-              readOnly
-              className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              required
+              value={name}
+              onChange={(e) => { setName(e.target.value); setStatus('idle'); }}
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-500 mb-1">Email</label>
+            <label htmlFor="conta-email" className="block text-sm font-medium text-gray-500 mb-1">E-mail</label>
             <input
+              id="conta-email"
               type="email"
               value={user.email}
               readOnly
-              className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              title="O e-mail é usado para entrar e não pode ser alterado aqui."
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 cursor-not-allowed"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-500 mb-1">WhatsApp / Telefone</label>
+            <label htmlFor="conta-telefone" className="block text-sm font-medium text-gray-500 mb-1">WhatsApp / Telefone</label>
             <input
-              type="text"
-              value={user.phone || 'Não informado'}
-              readOnly
-              className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              id="conta-telefone"
+              type="tel"
+              inputMode="numeric"
+              placeholder="(00) 90000-0000"
+              value={phone}
+              onChange={(e) => { setPhone(formatPhone(e.target.value)); setStatus('idle'); }}
+              className={inputClass}
             />
           </div>
         </div>
-      </div>
+        <div className="mt-6 flex items-center gap-4">
+          <button
+            type="submit"
+            disabled={!changed || saving || !name.trim()}
+            className="px-5 py-2 rounded-lg font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+            Salvar alterações
+          </button>
+          {status === 'ok' && <span className="text-sm text-green-600">Dados salvos.</span>}
+          {status === 'erro' && <span className="text-sm text-red-600">Não foi possível salvar. Tente de novo.</span>}
+        </div>
+      </form>
 
       <h3 className="text-lg font-medium text-gray-700 mb-4">Notificações</h3>
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" /><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" /></svg>
-            </div>
-            <div>
-              <h4 className="font-medium text-gray-800">Receber resumo semanal</h4>
-              <p className="text-sm text-gray-500">Pendências e Atrasos via WhatsApp (em breve)</p>
-            </div>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 shrink-0 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+            <MessageCircle className="w-5 h-5" />
           </div>
-
-          <div className="flex items-center gap-3">
-            {user.plan === 'free' && (
-              <span className="px-2 py-1 bg-gray-100 text-gray-500 text-xs font-bold rounded uppercase tracking-wider flex items-center gap-1">
-                <Lock className="w-3 h-3" /> Pro
-              </span>
-            )}
-            <button
-              onClick={onToggleNotifications}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${user.whatsappNotifications ? 'bg-green-500' : 'bg-gray-200'
-                } ${user.plan === 'free' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-            >
-              <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${user.whatsappNotifications ? 'translate-x-6' : 'translate-x-1'
-                  }`}
-              />
-            </button>
+          <div className="flex-1">
+            <h4 className="font-medium text-gray-800">Resumo de pendências e atrasos no WhatsApp</h4>
+            <p className="text-sm text-gray-500">Estamos preparando este recurso para o Plano Pro. Avisaremos quando estiver disponível.</p>
           </div>
+          <span className="shrink-0 px-2 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-full">Em breve</span>
         </div>
       </div>
 
@@ -111,7 +145,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
             </li>
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-blue-500"><CheckCircle2 className="w-4 h-4" /></div>
-              <span>Salvar planos válidos normalmente</span>
+              <span>Ações, subtarefas e responsáveis sem limite</span>
             </li>
             <li className="flex items-start text-sm text-gray-400">
               <div className="mr-3 mt-0.5 text-red-400"><XCircle className="w-4 h-4" /></div>
@@ -164,7 +198,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
           <ul className="space-y-3">
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-green-500"><CheckCircle2 className="w-4 h-4" /></div>
-              <span>Criar <strong>2+ indicadores</strong></span>
+              <span><strong>Indicadores ilimitados</strong></span>
             </li>
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-green-500"><CheckCircle2 className="w-4 h-4" /></div>

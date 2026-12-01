@@ -91,7 +91,10 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const isUnderPlanned = missingPlanned > 0;
 
   return (
-    <div className="min-w-[360px] w-[360px] h-full flex flex-col bg-white rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-gray-100 mx-2 overflow-hidden transition-all hover:shadow-md">
+    <div
+      data-indicator-id={indicator.id}
+      className="w-[calc(100vw-2.25rem)] sm:w-[360px] shrink-0 h-full flex flex-col bg-white rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-gray-100 mx-1.5 sm:mx-2 overflow-hidden transition-all hover:shadow-md snap-start"
+    >
       {/* Header with Math */}
       <div className="p-5 pb-3 border-b border-gray-50 relative">
         <div className="flex justify-between items-start mb-2">
@@ -116,6 +119,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           <div className="relative" ref={menuRef}>
             <button
               onClick={() => setShowMenu(!showMenu)}
+              aria-label="Opções do indicador"
               className="text-gray-400 hover:bg-gray-100 p-1 rounded-full transition-colors"
             >
               <MoreVertical className="w-5 h-5" />

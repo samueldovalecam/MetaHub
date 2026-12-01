@@ -210,6 +210,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
           <div className="flex items-start gap-3">
             <button
               onClick={() => onToggleAction(action.id)}
+              aria-label={action.completed ? 'Marcar ação como pendente' : 'Concluir ação'}
               className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors flex-shrink-0 ${action.completed ? 'bg-blue-600 border-blue-600' : 'border-gray-400 hover:border-blue-600'
                 }`}
             >
@@ -347,6 +348,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                         <div className="flex items-center gap-2 overflow-hidden flex-1">
                           <button
                             onClick={(e) => { e.stopPropagation(); onToggleSubTask(action.id, st.id); }}
+                            aria-label={st.completed ? 'Marcar tarefa como pendente' : 'Concluir tarefa'}
                             className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 ${st.completed ? 'bg-gray-400 border-gray-400' : 'border-gray-300 hover:border-blue-500'
                               }`}
                           >
