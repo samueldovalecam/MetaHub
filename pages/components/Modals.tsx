@@ -3,6 +3,16 @@ import React, { useState, useEffect } from 'react';
 import { IndicatorUnit } from '../types';
 import { X, CheckCircle2, Lock, TrendingUp } from 'lucide-react';
 
+// Fecha a janela com a tecla Esc.
+const useCloseOnEscape = (isOpen: boolean, onClose: () => void) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+};
+
 // --- UPGRADE MODAL ---
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -11,6 +21,7 @@ interface UpgradeModalProps {
 }
 
 export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, onUpgrade }) => {
+  useCloseOnEscape(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
@@ -107,6 +118,8 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
       setTargetValue('');
     }
   }, [isOpen, initialData]);
+
+  useCloseOnEscape(isOpen, onClose);
 
   if (!isOpen) return null;
 
