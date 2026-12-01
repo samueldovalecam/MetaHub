@@ -2,7 +2,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { EmptyBoard } from './components/EmptyBoard';
 import { ResultsModal } from './components/ResultsModal';
+import { ReviewModal, ReviewEntry } from './components/ReviewModal';
+import { parseDateOnly } from './lib/dates';
 import { formatIndicatorValue } from './lib/format';
+import { TemplateAction } from './lib/templates';
+import { buildTemplateActions } from './lib/templateActions';
 import { Sidebar } from './components/Sidebar';
 import { IndicatorCard } from './components/IndicatorCard';
 import { AccountSettings } from './components/AccountSettings';
@@ -11,7 +15,7 @@ import { IndicatorModal, UpgradeModal } from './components/Modals';
 // import { INITIAL_INDICATORS, INITIAL_USER } from './constants'; // Removed initial data import
 import { INITIAL_USER, STRIPE_CHECKOUT_URL, STRIPE_PORTAL_URL } from './constants';
 import { Indicator, PlanType, UserProfile, IndicatorUnit } from './types';
-import { Menu, Loader2 } from 'lucide-react';
+import { Menu, Loader2, CalendarCheck } from 'lucide-react';
 import { supabase } from './lib/supabaseClient'; // Import supabase client
 
 import { useAuth } from './context/AuthContext';
@@ -31,6 +35,7 @@ export const Dashboard = () => {
   const [activeIndicatorId, setActiveIndicatorId] = useState<string | null>(null);
   const [indicatorsLoaded, setIndicatorsLoaded] = useState(false);
   const [resultsIndicatorId, setResultsIndicatorId] = useState<string | null>(null);
+  const [showReview, setShowReview] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
 
   // Leva o quadro até o cartão do indicador escolhido na barra lateral.
@@ -249,7 +254,7 @@ export const Dashboard = () => {
 
   // Na criação, startValue é o valor de hoje; na edição, é o valor inicial
   // (ponto de partida) — o valor atual vem dos resultados registrados.
-  const handleSaveIndicator = async (data: { title: string; description?: string; unit: IndicatorUnit; startValue: number; targetValue: number; targetDate?: string }) => {
+  const handleSaveIndicator = async (data: { title: string; description?: string; unit: IndicatorUnit; startValue: number; targetValue: number; targetDate?: string; templateActions?: TemplateAction[] }) => {
     if (!session?.user) return;
 
     if (editingIndicator) {
@@ -276,7 +281,7 @@ export const Dashboard = () => {
 
     } else {
       // Create new
-      const { error } = await supabase
+      const { data: created, error } = await supabase
         .from('indicators')
         .insert({
           user_id: session.user.id,
@@ -286,7 +291,17 @@ export const Dashboard = () => {
           initial_value: data.startValue, // For new, initial = current
           target_value: data.targetValue,
           target_date: data.targetDate || null,
-        });
+        })
+        .select('id')
+        .single();
+
+      // Modelo escolhido: cria as ações sugeridas junto com o indicador.
+      if (!error && created && data.templateActions?.length) {
+        const rows = buildTemplateActions(data.templateActions, data.startValue, data.targetValue, data.unit, data.targetDate)
+          .map(a => ({ ...a, indicator_id: created.id, user_id: session.user.id, completed: false }));
+        const { error: actionsError } = await supabase.from('actions').insert(rows);
+        if (actionsError) console.error('Error creating template actions:', actionsError);
+      }
 
       if (error) {
         console.error('Error creating indicator:', error);
@@ -524,6 +539,50 @@ export const Dashboard = () => {
     return true;
   };
 
+  // Revisão do mês: resultado real (com os aprendizados na observação) + próxima ação.
+  const handleSaveReview = async (indicatorId: string, entry: ReviewEntry) => {
+    if (!session?.user) return false;
+    const aprendizados = [
+      entry.worked && `Funcionou: ${entry.worked}`,
+      entry.notWorked && `Não funcionou: ${entry.notWorked}`,
+    ].filter(Boolean).join(' | ');
+    const hoje = new Date();
+    const hojeISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+
+    if (entry.value !== undefined) {
+      const { error } = await supabase.from('indicator_measurements').insert({
+        indicator_id: indicatorId,
+        user_id: session.user.id,
+        value: entry.value,
+        measured_at: hojeISO,
+        note: `Revisão do mês${aprendizados ? ` — ${aprendizados}` : ''}`,
+      });
+      if (error) { console.error('Error saving review result:', error); return false; }
+    }
+    if (entry.nextAction) {
+      const { error } = await supabase.from('actions').insert({
+        indicator_id: indicatorId,
+        user_id: session.user.id,
+        title: entry.nextAction.title,
+        description: entry.value === undefined && aprendizados ? aprendizados : null,
+        responsible: entry.nextAction.responsible,
+        contribution: entry.nextAction.contribution,
+        deadline: entry.nextAction.deadline,
+        completed: false,
+      });
+      if (error) { console.error('Error saving review action:', error); return false; }
+    }
+    await fetchIndicators();
+    return true;
+  };
+
+  // Revisão "pendente": algum indicador sem resultado registrado há mais de 30 dias
+  // (indicadores criados há menos de 30 dias não contam).
+  const reviewDue = indicators.some(ind => {
+    const ultimo = ind.measurements[0]?.measuredAt || ind.startDate;
+    return Date.now() - parseDateOnly(ultimo).getTime() > 30 * 86400000;
+  });
+
   const handleDeleteMeasurement = async (measurementId: string) => {
     const { error } = await supabase.from('indicator_measurements').delete().eq('id', measurementId);
     if (error) {
@@ -575,6 +634,12 @@ export const Dashboard = () => {
         onDelete={handleDeleteMeasurement}
         formatValue={(v, ind) => formatIndicatorValue(v, ind.unit)}
       />
+      <ReviewModal
+        isOpen={showReview}
+        indicators={indicators}
+        onClose={() => setShowReview(false)}
+        onSave={handleSaveReview}
+      />
 
       {/* Sidebar Overlay (Mobile) */}
       {isSidebarOpen && (
@@ -624,7 +689,19 @@ export const Dashboard = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            {/* User avatar removed */}
+            {currentView === 'board' && indicators.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowReview(true)}
+                className="relative inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"
+                title={reviewDue ? 'Há indicadores sem resultado atualizado há mais de 30 dias' : 'Revise os resultados e planeje o próximo mês'}
+              >
+                <CalendarCheck className="w-4 h-4" />
+                <span className="hidden sm:inline">Revisão do mês</span>
+                <span className="sm:hidden">Revisão</span>
+                {reviewDue && <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 ring-2 ring-white" />}
+              </button>
+            )}
           </div>
         </header>
 

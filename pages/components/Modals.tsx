@@ -1,7 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { IndicatorUnit } from '../types';
-import { X, CheckCircle2, Lock, TrendingUp } from 'lucide-react';
+import { X, CheckCircle2, Lock, TrendingUp, Sparkles } from 'lucide-react';
+import { TEMPLATE_SEGMENTS, TemplateAction, IndicatorTemplate } from '../lib/templates';
 
 // Fecha a janela com a tecla Esc.
 const useCloseOnEscape = (isOpen: boolean, onClose: () => void) => {
@@ -98,6 +99,7 @@ interface IndicatorModalProps {
     startValue: number;
     targetValue: number;
     targetDate?: string;
+    templateActions?: TemplateAction[];
   }) => void;
   initialData?: IndicatorData | null;
 }
@@ -109,6 +111,17 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
   const [currentValue, setCurrentValue] = useState('');
   const [targetValue, setTargetValue] = useState('');
   const [targetDate, setTargetDate] = useState('');
+  const [segmentId, setSegmentId] = useState<string | null>(null);
+  const [template, setTemplate] = useState<IndicatorTemplate | null>(null);
+  const [createActions, setCreateActions] = useState(true);
+
+  const applyTemplate = (t: IndicatorTemplate) => {
+    setTemplate(t);
+    setTitle(t.title);
+    setDescription(t.description);
+    setUnit(t.unit);
+    setCreateActions(true);
+  };
 
   // Load initial data when opening for edit
   useEffect(() => {
@@ -128,6 +141,9 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
       setTargetValue('');
       setTargetDate('');
     }
+    setSegmentId(null);
+    setTemplate(null);
+    setCreateActions(true);
   }, [isOpen, initialData]);
 
   useCloseOnEscape(isOpen, onClose);
@@ -144,6 +160,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
         startValue: Number(currentValue),
         targetValue: Number(targetValue),
         targetDate: targetDate || undefined,
+        templateActions: !initialData && template && createActions ? template.actions : undefined,
       });
       onClose();
     }
@@ -163,6 +180,58 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {!initialData && (
+            <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+              <div className="flex items-center gap-2 text-sm font-medium text-blue-800 mb-2">
+                <Sparkles className="w-4 h-4" /> Começar com um modelo (opcional)
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {TEMPLATE_SEGMENTS.map(s => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSegmentId(segmentId === s.id ? null : s.id)}
+                    className={`px-2.5 py-1 text-xs rounded-full border transition-colors ${segmentId === s.id ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-blue-200 text-blue-700 hover:bg-blue-100'}`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              {segmentId && (
+                <div className="mt-2 grid gap-1.5">
+                  {TEMPLATE_SEGMENTS.find(s => s.id === segmentId)!.templates.map(t => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => applyTemplate(t)}
+                      className={`text-left px-3 py-2 rounded-lg border text-sm transition-colors ${template?.id === t.id ? 'bg-white border-blue-500 ring-1 ring-blue-500' : 'bg-white border-gray-200 hover:border-blue-300'}`}
+                    >
+                      <span className="font-medium text-gray-800">{t.title}</span>
+                      <span className="block text-xs text-gray-500">{t.actions.length} ações sugeridas · {t.description}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {template && (
+                <div className="mt-2 text-xs text-gray-600">
+                  <p>{template.hint}</p>
+                  <label className="mt-2 flex items-start gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={createActions}
+                      onChange={e => setCreateActions(e.target.checked)}
+                      className="mt-0.5"
+                    />
+                    <span>
+                      Criar as {template.actions.length} ações sugeridas, dividindo a distância até a meta entre elas
+                      (você ajusta responsável, valor e prazo depois).
+                    </span>
+                  </label>
+                </div>
+              )}
+            </div>
+          )}
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Nome do Indicador</label>
             <input

@@ -6,7 +6,9 @@ import { parseDateOnly } from '../lib/dates';
 import { WarningTooltip } from './WarningTooltip';
 import { formatIndicatorValue } from '../lib/format';
 import { getIndicatorPace, PaceStatus } from '../lib/indicatorStatus';
-import { MoreVertical, PlusCircle, Calendar, Hash, Trash2, Edit2, AlignLeft, User, LineChart, Flag } from 'lucide-react';
+import { needsHelp } from '../lib/diagnosis';
+import { GoalHelpModal } from './GoalHelpModal';
+import { MoreVertical, PlusCircle, Calendar, Hash, Trash2, Edit2, AlignLeft, User, LineChart, Flag, LifeBuoy } from 'lucide-react';
 
 const STATUS_TEXTO: Record<PaceStatus, string> = {
   'sem-prazo': '',
@@ -61,6 +63,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const [deadline, setDeadline] = useState('');
   const [showMenu, setShowMenu] = useState(false);
   const [showCompleted, setShowCompleted] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Close menu when clicking outside
@@ -109,10 +112,18 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
 
   // Missing planned is the gap (diff) minus what we have planned (pending)
   // If diff is 5 and we have 3 pending, missing is 2.
-  const missingPlanned = diff - pendingContribution;
+  // Em metas de reduzir, diff e contribuições são negativos: compara na direção da meta.
+  const missingPlanned = (diff - pendingContribution) * direcao;
   const isUnderPlanned = missingPlanned > 0;
 
   return (
+    <>
+    <GoalHelpModal
+      indicator={showHelp ? indicator : null}
+      onClose={() => setShowHelp(false)}
+      onPlanAction={() => setIsAdding(true)}
+      onRegisterResult={() => onRegisterResult(indicator.id)}
+    />
     <div
       data-indicator-id={indicator.id}
       className="w-[calc(100vw-2.25rem)] sm:w-[360px] shrink-0 h-full flex flex-col bg-white rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-gray-100 mx-1.5 sm:mx-2 overflow-hidden transition-all hover:shadow-md snap-start"
@@ -157,6 +168,15 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                   className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
                 >
                   <Edit2 className="w-3.5 h-3.5" /> Editar
+                </button>
+                <button
+                  onClick={() => {
+                    setShowHelp(true);
+                    setShowMenu(false);
+                  }}
+                  className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                >
+                  <LifeBuoy className="w-3.5 h-3.5" /> O que fazer?
                 </button>
                 <button
                   onClick={() => {
@@ -233,6 +253,15 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           <p className="mt-1 text-xs text-amber-700">
             As ações concluídas previam {formatValue(indicator.plannedValue)}, mas o resultado real está em {formatValue(indicator.currentValue)}.
           </p>
+        )}
+        {needsHelp(indicator) && (
+          <button
+            type="button"
+            onClick={() => setShowHelp(true)}
+            className="mt-2 w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition-colors"
+          >
+            <LifeBuoy className="w-3.5 h-3.5" /> Meta precisa de atenção: o que fazer?
+          </button>
         )}
         {pace.status === 'sem-prazo' && (
           <button
@@ -477,11 +506,12 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
             </div>
             <h4 className="text-gray-900 font-medium text-sm mb-1">Planeje suas ações</h4>
             <p className="text-xs text-gray-500 leading-relaxed">
-              O que você precisa fazer para cobrir o gap de {formatValue(diff)}?
+              O que você precisa fazer para cobrir o gap de {formatValue(faltaParaMeta)}?
             </p>
           </div>
         )}
       </div>
     </div>
+    </>
   );
 };
