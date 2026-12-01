@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { ActionItem, IndicatorUnit } from '../types';
+import { parseDateOnly, startOfToday } from '../lib/dates';
 import { Check, Calendar, Plus, Circle, Trash2, Save, X, Edit2, Hash, AlignLeft, User } from 'lucide-react';
 
 interface ActionItemProps {
@@ -118,7 +119,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
 
   // Check if deadline is passed
   const isDeadlinePassed = action.deadline
-    ? new Date(action.deadline) < new Date(new Date().setHours(0, 0, 0, 0))
+    ? parseDateOnly(action.deadline) < startOfToday()
     : false;
 
   return (
@@ -299,7 +300,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                 <div className="mt-2 space-y-1">
                   {action.subTasks.map(st => {
                     const isSubDeadlinePassed = st.deadline
-                      ? new Date(st.deadline) < new Date(new Date().setHours(0, 0, 0, 0))
+                      ? parseDateOnly(st.deadline) < startOfToday()
                       : false;
 
                     if (editingSubTaskId === st.id) {

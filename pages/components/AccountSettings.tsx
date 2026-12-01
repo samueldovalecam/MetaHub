@@ -6,11 +6,13 @@ import { CheckCircle2, XCircle, Zap, Lock } from 'lucide-react';
 interface AccountSettingsProps {
   user: UserProfile;
   onUpdatePlan: (plan: PlanType) => void;
+  onManageSubscription: () => void;
   onToggleNotifications: () => void;
   indicatorCount: number;
 }
 
-export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdatePlan, onToggleNotifications, indicatorCount }) => {
+export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdatePlan, onManageSubscription, onToggleNotifications, indicatorCount }) => {
+  const isPro = user.plan === 'basic';
   return (
     <div className="max-w-4xl mx-auto p-8">
       <h2 className="text-2xl font-semibold text-gray-800 mb-6">Minha Conta</h2>
@@ -86,10 +88,9 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Free Plan */}
         <div
-          onClick={() => onUpdatePlan('free')}
-          className={`relative rounded-2xl p-6 border-2 transition-all cursor-pointer ${user.plan === 'free'
+          className={`relative rounded-2xl p-6 border-2 transition-all ${user.plan === 'free'
             ? 'border-blue-500 bg-blue-50/30'
-            : 'border-gray-200 bg-white hover:border-blue-200'
+            : 'border-gray-200 bg-white'
             }`}
         >
           {user.plan === 'free' && (
@@ -118,11 +119,16 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
             </li>
           </ul>
 
-          <button className={`mt-8 w-full py-2 rounded-lg font-medium transition-colors ${user.plan === 'free'
-            ? 'bg-blue-100 text-blue-700'
-            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}>
-            {user.plan === 'free' ? 'Plano Atual' : 'Selecionar Grátis'}
+          <button
+            type="button"
+            disabled={!isPro}
+            onClick={() => onUpdatePlan('free')}
+            className={`mt-8 w-full py-2 rounded-lg font-medium transition-colors ${!isPro
+              ? 'bg-blue-100 text-blue-700 cursor-default'
+              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+          >
+            {!isPro ? 'Plano Atual' : 'Cancelar assinatura'}
           </button>
 
           {user.plan === 'free' && indicatorCount > 2 && (
@@ -134,10 +140,10 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
 
         {/* Basic Plan */}
         <div
-          onClick={() => onUpdatePlan('basic')}
-          className={`relative rounded-2xl p-6 border-2 transition-all cursor-pointer ${user.plan === 'basic'
+          onClick={isPro ? undefined : () => onUpdatePlan('basic')}
+          className={`relative rounded-2xl p-6 border-2 transition-all ${isPro
             ? 'border-blue-500 bg-blue-50/30'
-            : 'border-gray-200 bg-white hover:border-blue-200'
+            : 'border-gray-200 bg-white hover:border-blue-200 cursor-pointer'
             }`}
         >
           {user.plan === 'basic' && (
@@ -178,6 +184,24 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
           </button>
         </div>
       </div>
+
+      {isPro && (
+        <div className="mt-6 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h4 className="font-medium text-gray-800">Gerenciar assinatura</h4>
+            <p className="text-sm text-gray-500">
+              Veja suas faturas, troque o cartão ou cancele. Ao cancelar, o Plano Pro continua até o fim do período já pago.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onManageSubscription}
+            className="shrink-0 px-4 py-2 rounded-lg font-medium bg-gray-800 text-white hover:bg-gray-900 transition-colors"
+          >
+            Abrir portal de pagamento
+          </button>
+        </div>
+      )}
     </div>
   );
 };

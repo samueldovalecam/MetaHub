@@ -6,7 +6,7 @@ import { AccountSettings } from './components/AccountSettings';
 import { IndicatorModal, UpgradeModal } from './components/Modals';
 // Login import removed as routing handles it
 // import { INITIAL_INDICATORS, INITIAL_USER } from './constants'; // Removed initial data import
-import { INITIAL_USER, STRIPE_CHECKOUT_URL } from './constants';
+import { INITIAL_USER, STRIPE_CHECKOUT_URL, STRIPE_PORTAL_URL } from './constants';
 import { Indicator, PlanType, UserProfile, IndicatorUnit } from './types';
 import { Menu } from 'lucide-react';
 import { supabase } from './lib/supabaseClient'; // Import supabase client
@@ -444,7 +444,22 @@ export const Dashboard = () => {
     }
   };
 
+  // Assinante Pro: abre o portal da Stripe (faturas, cartão e cancelamento).
+  const handleManageSubscription = () => {
+    const separator = STRIPE_PORTAL_URL.includes('?') ? '&' : '?';
+    window.location.href = `${STRIPE_PORTAL_URL}${separator}prefilled_email=${encodeURIComponent(user.email)}`;
+  };
+
   const handleUpdatePlan = (plan: PlanType) => {
+    // Já está no plano escolhido: nada a fazer.
+    if (plan === user.plan) return;
+
+    // Pro querendo voltar ao Grátis: o cancelamento é feito no portal da Stripe.
+    if (plan === 'free') {
+      handleManageSubscription();
+      return;
+    }
+
     if (!STRIPE_CHECKOUT_URL || !session?.user?.id) {
       alert('O link de pagamento ainda não foi configurado pelo administrador.');
       return;
@@ -573,6 +588,7 @@ export const Dashboard = () => {
               <AccountSettings
                 user={user}
                 onUpdatePlan={handleUpdatePlan}
+                onManageSubscription={handleManageSubscription}
                 onToggleNotifications={handleToggleNotifications}
                 indicatorCount={indicators.length}
               />

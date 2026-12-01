@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Indicator } from '../types';
 import { ActionItemComponent } from './ActionItemComponent';
+import { parseDateOnly } from '../lib/dates';
 import { MoreVertical, PlusCircle, Calendar, Hash, AlertCircle, Trash2, Edit2, AlignLeft, User } from 'lucide-react';
 
 interface IndicatorCardProps {
@@ -274,10 +275,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               const pendingActions = indicator.actions.filter(a => !a.completed);
 
               // Helper to normalize date (remove time)
-              const normalizeDate = (dateStr: string) => {
-                const d = new Date(dateStr);
-                return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-              };
+              const normalizeDate = (dateStr: string) => parseDateOnly(dateStr).getTime();
 
               const today = new Date();
               const todayTime = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
@@ -299,7 +297,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                 if (actionTime < todayTime) key = 'Atrasadas';
                 else if (actionTime === todayTime) key = 'Hoje';
                 else if (actionTime === tomorrowTime) key = 'Amanhã';
-                else key = new Date(action.deadline).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
+                else key = parseDateOnly(action.deadline).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
 
                 if (!groups[key]) groups[key] = [];
                 groups[key].push(action);
@@ -307,8 +305,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
 
               // Sort actions by date first, then group
               const sortedPending = [...pendingActions].sort((a, b) => {
-                const tA = a.deadline ? new Date(a.deadline).getTime() : Infinity;
-                const tB = b.deadline ? new Date(b.deadline).getTime() : Infinity;
+                const tA = a.deadline ? parseDateOnly(a.deadline).getTime() : Infinity;
+                const tB = b.deadline ? parseDateOnly(b.deadline).getTime() : Infinity;
                 return tA - tB;
               });
 
@@ -323,7 +321,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                 if (actionTime < todayTime) title = 'Atrasadas';
                 else if (actionTime === todayTime) title = 'Hoje';
                 else if (actionTime === tomorrowTime) title = 'Amanhã';
-                else title = new Date(action.deadline).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
+                else title = parseDateOnly(action.deadline).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
 
                 let lastGroup = finalGroups[finalGroups.length - 1];
                 if (!lastGroup || lastGroup.title !== title) {
@@ -388,9 +386,9 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                           action={action}
                           unit={indicator.unit}
                           onToggleAction={(actId) => onToggleAction(indicator.id, actId)}
-                          onEditAction={(actId, title, contribution, deadline, description) => onEditAction(indicator.id, actId, title, contribution, deadline, description)}
-                          onAddSubTask={(actId, title, dl) => onAddSubTask(indicator.id, actId, title, dl)}
-                          onEditSubTask={(actId, subId, title, dl) => onEditSubTask(indicator.id, actId, subId, title, dl)}
+                          onEditAction={(actId, title, responsible, contribution, deadline, description) => onEditAction(indicator.id, actId, title, responsible, contribution, deadline, description)}
+                          onAddSubTask={(actId, title, responsible, dl) => onAddSubTask(indicator.id, actId, title, responsible, dl)}
+                          onEditSubTask={(actId, subId, title, responsible, dl) => onEditSubTask(indicator.id, actId, subId, title, responsible, dl)}
                           onToggleSubTask={(actId, subId) => onToggleSubTask(indicator.id, actId, subId)}
                           onDeleteAction={(actId) => onDeleteAction(indicator.id, actId)}
                           onDeleteSubTask={(actId, subId) => onDeleteSubTask(indicator.id, actId, subId)}

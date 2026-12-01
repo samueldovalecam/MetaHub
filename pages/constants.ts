@@ -17,6 +17,11 @@ export const INITIAL_USER: UserProfile = {
 export const STRIPE_CHECKOUT_URL: string =
   ((import.meta as any).env || {}).VITE_STRIPE_CHECKOUT_URL || 'https://buy.stripe.com/bJedR2h2M1RbaM76y58Ra00';
 
+// Portal do cliente da Stripe (conta Supgest): o assinante entra com o e-mail e
+// pode ver faturas, trocar o cartão e cancelar (o cancelamento vale no fim do período pago).
+export const STRIPE_PORTAL_URL: string =
+  ((import.meta as any).env || {}).VITE_STRIPE_PORTAL_URL || 'https://billing.stripe.com/p/login/bJedR2h2M1RbaM76y58Ra00';
+
 export const INITIAL_INDICATORS: Indicator[] = [
   {
     id: '1',
