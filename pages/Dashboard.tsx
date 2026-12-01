@@ -1,6 +1,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { EmptyBoard } from './components/EmptyBoard';
+import { ResultsModal } from './components/ResultsModal';
+import { formatIndicatorValue } from './lib/format';
 import { Sidebar } from './components/Sidebar';
 import { IndicatorCard } from './components/IndicatorCard';
 import { AccountSettings } from './components/AccountSettings';
@@ -28,6 +30,7 @@ export const Dashboard = () => {
   });
   const [activeIndicatorId, setActiveIndicatorId] = useState<string | null>(null);
   const [indicatorsLoaded, setIndicatorsLoaded] = useState(false);
+  const [resultsIndicatorId, setResultsIndicatorId] = useState<string | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
 
   // Leva o quadro até o cartão do indicador escolhido na barra lateral.
@@ -69,7 +72,8 @@ export const Dashboard = () => {
           actions (
             *,
             subTasks:sub_tasks (*)
-          )
+          ),
+          measurements:indicator_measurements (*)
         `)
         .order('created_at', { ascending: true });
 
@@ -86,7 +90,21 @@ export const Dashboard = () => {
         unit: ind.unit,
         initialValue: Number(ind.initial_value),
         targetValue: Number(ind.target_value),
+        targetDate: ind.target_date || undefined,
+        startDate: (ind.created_at || new Date().toISOString()).slice(0, 10),
+        measurements: (ind.measurements || [])
+          .map((m: any) => ({
+            id: m.id,
+            value: Number(m.value),
+            measuredAt: m.measured_at,
+            note: m.note || undefined,
+            createdAt: m.created_at,
+          }))
+          // Mais recente primeiro (pela data do resultado; empate pela hora do lançamento)
+          .sort((a: any, b: any) =>
+            b.measuredAt.localeCompare(a.measuredAt) || b.createdAt.localeCompare(a.createdAt)),
         currentValue: 0, // Will be calculated below
+        plannedValue: 0,
         actions: (ind.actions || []).map((act: any) => ({
           id: act.id,
           title: act.title,
@@ -111,9 +129,12 @@ export const Dashboard = () => {
         const completedSum = ind.actions
           .filter(a => a.completed)
           .reduce((sum, a) => sum + a.contribution, 0);
+        const plannedValue = ind.initialValue + completedSum;
         return {
           ...ind,
-          currentValue: ind.initialValue + completedSum
+          plannedValue,
+          // Com resultado real registrado, ele manda; sem registro, estima pelas ações.
+          currentValue: ind.measurements.length > 0 ? ind.measurements[0].value : plannedValue,
         };
       });
 
@@ -226,27 +247,21 @@ export const Dashboard = () => {
     }
   };
 
-  const handleSaveIndicator = async (data: { title: string; description?: string; unit: IndicatorUnit; currentValue: number; targetValue: number }) => {
+  // Na criação, startValue é o valor de hoje; na edição, é o valor inicial
+  // (ponto de partida) — o valor atual vem dos resultados registrados.
+  const handleSaveIndicator = async (data: { title: string; description?: string; unit: IndicatorUnit; startValue: number; targetValue: number; targetDate?: string }) => {
     if (!session?.user) return;
 
     if (editingIndicator) {
-      // Edit existing
-      // Calculate initial_value from new currentValue
-      // initial = current - completed_actions_contribution
-      const completedSum = editingIndicator.actions
-        .filter(a => a.completed)
-        .reduce((sum, a) => sum + a.contribution, 0);
-
-      const newInitialValue = data.currentValue - completedSum;
-
       const { error } = await supabase
         .from('indicators')
         .update({
           title: data.title,
           description: data.description,
           unit: data.unit,
-          initial_value: newInitialValue,
-          target_value: data.targetValue
+          initial_value: data.startValue,
+          target_value: data.targetValue,
+          target_date: data.targetDate || null,
         })
         .eq('id', editingIndicator.id);
 
@@ -268,8 +283,9 @@ export const Dashboard = () => {
           title: data.title,
           description: data.description,
           unit: data.unit,
-          initial_value: data.currentValue, // For new, initial = current
-          target_value: data.targetValue
+          initial_value: data.startValue, // For new, initial = current
+          target_value: data.targetValue,
+          target_date: data.targetDate || null,
         });
 
       if (error) {
@@ -490,6 +506,34 @@ export const Dashboard = () => {
     window.location.href = finalUrl;
   };
 
+  // Resultado real do indicador (indicator_measurements).
+  const handleAddMeasurement = async (indicatorId: string, value: number, measuredAt: string, note?: string) => {
+    if (!session?.user) return false;
+    const { error } = await supabase.from('indicator_measurements').insert({
+      indicator_id: indicatorId,
+      user_id: session.user.id,
+      value,
+      measured_at: measuredAt,
+      note: note || null,
+    });
+    if (error) {
+      console.error('Error adding measurement:', error);
+      return false;
+    }
+    await fetchIndicators();
+    return true;
+  };
+
+  const handleDeleteMeasurement = async (measurementId: string) => {
+    const { error } = await supabase.from('indicator_measurements').delete().eq('id', measurementId);
+    if (error) {
+      console.error('Error deleting measurement:', error);
+      alert('Não foi possível excluir o resultado.');
+      return;
+    }
+    await fetchIndicators();
+  };
+
   // Salva nome e telefone. Plano, e-mail e dados da Stripe são protegidos no
   // banco (trigger protege_colunas_plano), então só esses dois campos vão.
   const handleSaveProfile = async ({ name, phone }: { name: string; phone: string }) => {
@@ -523,6 +567,13 @@ export const Dashboard = () => {
         }}
         onSave={handleSaveIndicator}
         initialData={editingIndicator}
+      />
+      <ResultsModal
+        indicator={indicators.find(i => i.id === resultsIndicatorId) || null}
+        onClose={() => setResultsIndicatorId(null)}
+        onAdd={handleAddMeasurement}
+        onDelete={handleDeleteMeasurement}
+        formatValue={(v, ind) => formatIndicatorValue(v, ind.unit)}
       />
 
       {/* Sidebar Overlay (Mobile) */}
@@ -602,6 +653,7 @@ export const Dashboard = () => {
                     onEdit={handleEditIndicator}
                     onDeleteAction={handleDeleteAction}
                     onDeleteSubTask={handleDeleteSubTask}
+                    onRegisterResult={setResultsIndicatorId}
                   />
                 ))}
 

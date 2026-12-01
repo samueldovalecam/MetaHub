@@ -22,14 +22,29 @@ export interface ActionItem {
   subTasks: SubTask[];
 }
 
+// Resultado real lançado pelo usuário em uma data.
+export interface Measurement {
+  id: string;
+  value: number;
+  measuredAt: string; // AAAA-MM-DD
+  note?: string;
+  createdAt: string;
+}
+
 export interface Indicator {
   id: string;
   title: string;
   description?: string; // Optional description
   unit: IndicatorUnit;
   initialValue: number; // The starting value set by the user
+  // Último resultado real registrado; sem registros, valor inicial + ações concluídas.
   currentValue: number;
+  // O que as ações concluídas previam: valor inicial + soma das contribuições.
+  plannedValue: number;
   targetValue: number;
+  targetDate?: string; // Prazo da meta (AAAA-MM-DD)
+  startDate: string; // Data de criação do indicador (AAAA-MM-DD)
+  measurements: Measurement[]; // Mais recente primeiro
   actions: ActionItem[];
 }
 

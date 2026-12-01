@@ -4,7 +4,25 @@ import { Indicator } from '../types';
 import { ActionItemComponent } from './ActionItemComponent';
 import { parseDateOnly } from '../lib/dates';
 import { WarningTooltip } from './WarningTooltip';
-import { MoreVertical, PlusCircle, Calendar, Hash, Trash2, Edit2, AlignLeft, User } from 'lucide-react';
+import { formatIndicatorValue } from '../lib/format';
+import { getIndicatorPace, PaceStatus } from '../lib/indicatorStatus';
+import { MoreVertical, PlusCircle, Calendar, Hash, Trash2, Edit2, AlignLeft, User, LineChart, Flag } from 'lucide-react';
+
+const STATUS_TEXTO: Record<PaceStatus, string> = {
+  'sem-prazo': '',
+  batida: 'Meta batida',
+  'no-ritmo': 'No ritmo',
+  abaixo: 'Abaixo do ritmo',
+  vencido: 'Prazo vencido',
+};
+
+const STATUS_ESTILO: Record<PaceStatus, string> = {
+  'sem-prazo': '',
+  batida: 'bg-green-50 text-green-700',
+  'no-ritmo': 'bg-green-50 text-green-700',
+  abaixo: 'bg-amber-50 text-amber-800',
+  vencido: 'bg-red-50 text-red-700',
+};
 
 interface IndicatorCardProps {
   indicator: Indicator;
@@ -18,6 +36,7 @@ interface IndicatorCardProps {
   onEdit: (indicatorId: string) => void;
   onDeleteAction: (indicatorId: string, actionId: string) => void;
   onDeleteSubTask: (indicatorId: string, actionId: string, subTaskId: string) => void;
+  onRegisterResult: (indicatorId: string) => void;
 }
 
 export const IndicatorCard: React.FC<IndicatorCardProps> = ({
@@ -31,7 +50,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   onDelete,
   onEdit,
   onDeleteAction,
-  onDeleteSubTask
+  onDeleteSubTask,
+  onRegisterResult
 }) => {
   const [isAdding, setIsAdding] = useState(false);
   const [newActionTitle, setNewActionTitle] = useState('');
@@ -67,17 +87,19 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     }
   };
 
-  const formatValue = (val: number) => {
-    if (indicator.unit === 'currency') {
-      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-    }
-    if (indicator.unit === 'percent') {
-      return `${val}%`;
-    }
-    return val.toString();
-  };
+  const formatValue = (val: number) => formatIndicatorValue(val, indicator.unit);
 
   const diff = indicator.targetValue - indicator.currentValue;
+  // +1 para metas de aumentar (faturamento), -1 para metas de reduzir (custos).
+  const direcao = indicator.targetValue >= indicator.initialValue ? 1 : -1;
+  const faltaParaMeta = Math.max(diff * direcao, 0);
+  const pace = getIndicatorPace(indicator);
+  const temResultado = indicator.measurements.length > 0;
+  const ultimoResultado = indicator.measurements[0];
+  const temAcoesConcluidas = indicator.actions.some(a => a.completed);
+  // Resultado real abaixo do que as ações concluídas previam: o plano não está funcionando.
+  const realAbaixoDoPrevisto =
+    temResultado && temAcoesConcluidas && (indicator.plannedValue - indicator.currentValue) * direcao > 0;
   const hasActions = indicator.actions.length > 0;
 
   // Calculate total contribution from PENDING actions only
@@ -166,11 +188,61 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           </div>
           <div className="bg-blue-50 p-2 rounded-lg border border-blue-100">
             <div className="text-blue-600 mb-1">Falta</div>
-            <div className="font-bold text-blue-800 truncate" title={formatValue(missingPlanned)}>
-              {formatValue(missingPlanned)}
+            <div className="font-bold text-blue-800 truncate" title={`Distância até a meta: ${formatValue(faltaParaMeta)}`}>
+              {formatValue(faltaParaMeta)}
             </div>
           </div>
         </div>
+
+        {/* Origem do "Atual" + registrar resultado */}
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+          <span className="text-gray-500 truncate">
+            {temResultado
+              ? `Resultado de ${parseDateOnly(ultimoResultado.measuredAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`
+              : 'Atual estimado pelas ações'}
+          </span>
+          <button
+            type="button"
+            onClick={() => onRegisterResult(indicator.id)}
+            className="shrink-0 inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-800"
+          >
+            <LineChart className="w-3.5 h-3.5" /> Registrar resultado
+          </button>
+        </div>
+
+        {/* Prazo e ritmo */}
+        {pace.status !== 'sem-prazo' && (
+          <div className={`mt-2 flex items-center gap-2 text-xs px-2.5 py-1.5 rounded-lg ${STATUS_ESTILO[pace.status]}`}>
+            <Flag className="w-3.5 h-3.5 shrink-0" />
+            <span className="font-semibold">{STATUS_TEXTO[pace.status]}</span>
+            {indicator.targetDate && pace.status !== 'batida' && (
+              <span className="truncate">
+                · {pace.status === 'vencido'
+                  ? `venceu em ${parseDateOnly(indicator.targetDate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}`
+                  : `${pace.daysLeft === 0 ? 'vence hoje' : `${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'} restantes`}`}
+              </span>
+            )}
+          </div>
+        )}
+        {pace.status === 'abaixo' && pace.expectedNow !== undefined && (
+          <p className="mt-1 text-xs text-amber-700">
+            Pelo prazo, já deveria estar em {formatValue(pace.expectedNow)}.
+          </p>
+        )}
+        {realAbaixoDoPrevisto && (
+          <p className="mt-1 text-xs text-amber-700">
+            As ações concluídas previam {formatValue(indicator.plannedValue)}, mas o resultado real está em {formatValue(indicator.currentValue)}.
+          </p>
+        )}
+        {pace.status === 'sem-prazo' && (
+          <button
+            type="button"
+            onClick={() => onEdit(indicator.id)}
+            className="mt-2 text-xs text-gray-400 hover:text-blue-600 inline-flex items-center gap-1"
+          >
+            <Flag className="w-3.5 h-3.5" /> Definir prazo da meta
+          </button>
+        )}
       </div>
 
       {/* Add Action Button / Form */}

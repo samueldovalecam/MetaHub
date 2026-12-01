@@ -83,14 +83,22 @@ interface IndicatorData {
   title: string;
   description?: string;
   unit: IndicatorUnit;
-  currentValue: number;
+  initialValue: number;
   targetValue: number;
+  targetDate?: string;
 }
 
 interface IndicatorModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (data: IndicatorData) => void;
+  onSave: (data: {
+    title: string;
+    description?: string;
+    unit: IndicatorUnit;
+    startValue: number;
+    targetValue: number;
+    targetDate?: string;
+  }) => void;
   initialData?: IndicatorData | null;
 }
 
@@ -100,6 +108,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
   const [unit, setUnit] = useState<IndicatorUnit>('currency');
   const [currentValue, setCurrentValue] = useState('');
   const [targetValue, setTargetValue] = useState('');
+  const [targetDate, setTargetDate] = useState('');
 
   // Load initial data when opening for edit
   useEffect(() => {
@@ -107,8 +116,9 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
       setTitle(initialData.title);
       setDescription(initialData.description || '');
       setUnit(initialData.unit);
-      setCurrentValue(initialData.currentValue.toString());
+      setCurrentValue(initialData.initialValue.toString());
       setTargetValue(initialData.targetValue.toString());
+      setTargetDate(initialData.targetDate || '');
     } else if (isOpen && !initialData) {
       // Reset for create mode
       setTitle('');
@@ -116,6 +126,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
       setUnit('currency');
       setCurrentValue('');
       setTargetValue('');
+      setTargetDate('');
     }
   }, [isOpen, initialData]);
 
@@ -130,8 +141,9 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
         title,
         description,
         unit,
-        currentValue: Number(currentValue),
-        targetValue: Number(targetValue)
+        startValue: Number(currentValue),
+        targetValue: Number(targetValue),
+        targetDate: targetDate || undefined,
       });
       onClose();
     }
@@ -203,7 +215,9 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Valor Atual</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                {initialData ? 'Valor inicial' : 'Valor atual'}
+              </label>
               <input
                 required
                 type="number"
@@ -227,6 +241,25 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
               />
             </div>
           </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Prazo da meta (opcional)</label>
+            <input
+              type="date"
+              value={targetDate}
+              onChange={e => setTargetDate(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Com o prazo, o Supgest avisa se o indicador está no ritmo para bater a meta.
+            </p>
+          </div>
+
+          {initialData && (
+            <p className="text-xs text-gray-500 -mt-1">
+              O valor inicial é o ponto de partida. Para atualizar o valor de hoje, use "Registrar resultado" no cartão.
+            </p>
+          )}
 
           {currentValue && targetValue && (
             <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-sm">
