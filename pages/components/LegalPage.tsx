@@ -2,7 +2,7 @@ import React from 'react';
 
 // Textos-base de Termos de Uso e Política de Privacidade (LGPD).
 // Revise com um profissional e complete com razão social e CNPJ quando houver.
-const ATUALIZADO_EM = '30 de novembro de 2026';
+const ATUALIZADO_EM = '1º de dezembro de 2026';
 const CONTATO_WHATSAPP = '(31) 97246-6747';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -34,6 +34,7 @@ const Privacidade = () => (
         <li>Criar e manter sua conta e prestar o serviço (execução de contrato).</li>
         <li>Processar a assinatura do plano pago (execução de contrato).</li>
         <li>Enviar avisos sobre a sua conta e o serviço (execução de contrato e legítimo interesse).</li>
+        <li>Enviar o resumo semanal das suas metas por e-mail, que pode ser desligado a qualquer momento em Minha conta (legítimo interesse).</li>
         <li>Medir resultados de anúncios e melhorar o produto (legítimo interesse).</li>
         <li>Cumprir obrigações legais e fiscais (obrigação legal).</li>
       </ul>
@@ -42,7 +43,8 @@ const Privacidade = () => (
       <p>Somente com fornecedores necessários para operar o serviço:</p>
       <ul className="list-disc pl-6 space-y-1">
         <li><strong>Supabase:</strong> banco de dados e autenticação.</li>
-        <li><strong>Vercel:</strong> hospedagem do site.</li>
+        <li><strong>Cloudflare:</strong> hospedagem do site.</li>
+        <li><strong>Resend:</strong> envio de e-mails (confirmação de cadastro, senha e resumo semanal).</li>
         <li><strong>Stripe:</strong> pagamentos.</li>
         <li><strong>Meta (Facebook/Instagram):</strong> medição de anúncios pelo Pixel.</li>
       </ul>
@@ -89,7 +91,7 @@ const Termos = () => (
     <Section title="3. Planos e pagamento">
       <ul className="list-disc pl-6 space-y-1">
         <li><strong>Plano Grátis:</strong> até 2 indicadores, sem custo.</li>
-        <li><strong>Plano Pro:</strong> indicadores ilimitados, por R$ 20,00 por mês, cobrados de forma recorrente pela Stripe.</li>
+        <li><strong>Plano Pro:</strong> indicadores ilimitados, por R$ 29,00 por mês por empresa, cobrados de forma recorrente pela Stripe. Quem assinou antes de 01/12/2026 mantém o valor contratado.</li>
         <li>Você pode cancelar a assinatura quando quiser; o acesso Pro vale até o fim do período já pago.</li>
         <li>Nas contratações online, você pode desistir em até 7 dias da assinatura e receber o valor de volta (art. 49 do Código de Defesa do Consumidor).</li>
         <li>Avisaremos com antecedência qualquer mudança de preço.</li>

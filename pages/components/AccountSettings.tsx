@@ -213,7 +213,8 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
             <h4 className="text-xl font-bold text-gray-800">Plano Pro</h4>
             <p className="text-gray-500 text-sm mt-1">Para expandir seus controles</p>
           </div>
-          <div className="text-3xl font-bold text-gray-900 mb-6">R$ 20<span className="text-sm font-normal text-gray-500">/mês</span></div>
+          <div className="text-3xl font-bold text-gray-900 mb-6">R$ 29<span className="text-sm font-normal text-gray-500">/mês</span></div>
+          <p className="-mt-4 mb-6 text-xs text-gray-500">Preço único por empresa, sem cobrança por usuário.</p>
 
           <ul className="space-y-3">
             <li className="flex items-start text-sm text-gray-600">

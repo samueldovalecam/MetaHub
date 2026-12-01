@@ -44,7 +44,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, onU
 
         <div className="p-6">
           <div className="mb-6">
-            <h4 className="font-semibold text-gray-800 mb-2">Plano Pro - R$ 20/mês</h4>
+            <h4 className="font-semibold text-gray-800 mb-2">Plano Pro - R$ 29/mês por empresa</h4>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-500" />
