@@ -1,9 +1,15 @@
 import React from 'react';
-import { ArrowRight, BarChart3, CheckSquare, Layout, Shield, Target, Users } from 'lucide-react';
+import {
+    ArrowRight, Sparkles, Target, LineChart, LifeBuoy, CalendarCheck, Mail,
+    ListChecks, TrendingUp, CheckCircle2, Smartphone,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+// Página de entrada (destino dos anúncios). Mensagem central: metas que não
+// batem viram um plano de ação simples, e o Supgest mostra o que fazer.
 export const LandingPage = () => {
     const navigate = useNavigate();
+    const cadastrar = () => navigate('/cadastro');
 
     return (
         <div className="min-h-screen bg-white">
@@ -15,66 +21,69 @@ export const LandingPage = () => {
                         <span className="text-xl md:text-2xl font-bold text-gray-900 tracking-tight">Supgest</span>
                     </div>
                     <div className="flex items-center gap-4">
+                        <a href="#precos" className="hidden md:block text-gray-600 hover:text-blue-600 font-medium text-sm transition-colors">
+                            Preços
+                        </a>
                         <button
                             onClick={() => navigate('/login')}
-                            className="hidden md:block text-gray-600 hover:text-blue-600 font-medium text-sm transition-colors"
+                            className="text-gray-600 hover:text-blue-600 font-medium text-sm transition-colors"
                         >
                             Entrar
                         </button>
                         <button
-                            onClick={() => navigate('/cadastro')}
+                            onClick={cadastrar}
                             className="bg-blue-600 hover:bg-blue-700 text-white px-4 md:px-5 py-2 md:py-2.5 rounded-full font-medium text-sm transition-all shadow-lg shadow-blue-200 hover:shadow-blue-300 transform hover:-translate-y-0.5"
                         >
-                            Começar Agora
+                            Começar grátis
                         </button>
                     </div>
                 </div>
             </header>
 
-            {/* Hero Section */}
+            {/* Hero */}
             <section className="pt-32 pb-20 px-4 overflow-hidden">
                 <div className="max-w-7xl mx-auto text-center relative z-10">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-8 animate-fade-in-up">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-8">
                         <span className="relative flex h-2 w-2">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
                         </span>
-                        A ferramenta definitiva para gestão da sua empresa
+                        Feito para donos de pequenas empresas
                     </div>
 
-                    <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 tracking-tight leading-tight max-w-4xl mx-auto">
-                        Transforme sua Gestão com o <span className="text-blue-600">Supgest</span>
+                    <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-gray-900 mb-6 tracking-tight leading-tight max-w-4xl mx-auto">
+                        Suas metas não estão <span className="text-blue-600">batendo?</span>
                     </h1>
 
-                    <p className="text-xl text-gray-500 max-w-2xl mx-auto mb-10 leading-relaxed">
-                        Centralize indicadores, planos de ação e acompanhe o progresso da sua empresa de maneira simples, visual e eficiente.
+                    <p className="text-lg sm:text-xl text-gray-500 max-w-2xl mx-auto mb-10 leading-relaxed">
+                        O Supgest transforma cada meta em um plano de ação simples, mostra se você está no ritmo
+                        e diz o que fazer quando o resultado não vem.
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                         <button
-                            onClick={() => navigate('/cadastro')}
+                            onClick={cadastrar}
                             className="w-full sm:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-lg shadow-xl shadow-blue-200 hover:shadow-2xl hover:shadow-blue-300 transition-all transform hover:-translate-y-1"
                         >
-                            Começar Gratuitamente
+                            Começar grátis
                         </button>
-                        <button
-                            onClick={() => {
-                                document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
-                            }}
+                        <a
+                            href="#como-funciona"
                             className="w-full sm:w-auto px-8 py-4 bg-white hover:bg-gray-50 text-gray-700 border-2 border-gray-100 rounded-xl font-bold text-lg transition-colors flex items-center justify-center gap-2"
                         >
-                            Saiba Mais
+                            Ver como funciona
                             <ArrowRight className="w-5 h-5" />
-                        </button>
+                        </a>
                     </div>
+                    <p className="mt-4 text-sm text-gray-500">Sem cartão de crédito • Pronto em 2 minutos • Funciona no celular</p>
 
                     {/* Dashboard Preview */}
-                    <div className="mt-20 relative mx-auto max-w-5xl">
+                    <div className="mt-16 relative mx-auto max-w-5xl">
                         <div className="absolute inset-0 bg-blue-500 blur-3xl opacity-10 rounded-full transform scale-110"></div>
                         <div className="relative bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-100 p-2">
                             <img
                                 src="/dashboard-preview.png"
-                                alt="Dashboard Preview"
+                                alt="Tela do Supgest com indicadores e planos de ação"
                                 className="w-full h-auto rounded-xl opacity-90 hover:opacity-100 transition-opacity"
                             />
                         </div>
@@ -82,54 +91,140 @@ export const LandingPage = () => {
                 </div>
             </section>
 
-            {/* Benefits Section */}
-            <section id="features" className="py-24 bg-gray-50">
-                <div className="max-w-7xl mx-auto px-4">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl font-bold text-gray-900 mb-4">Tudo o que você precisa</h2>
+            {/* Como funciona */}
+            <section id="como-funciona" className="py-24 bg-gray-50 scroll-mt-16">
+                <div className="max-w-6xl mx-auto px-4">
+                    <div className="text-center mb-14">
+                        <h2 className="text-3xl font-bold text-gray-900 mb-4">Como funciona</h2>
                         <p className="text-gray-500 max-w-2xl mx-auto">
-                            O Supgest fornece todas as ferramentas necessárias para você sair do operacional e focar na estratégia.
+                            O método que as grandes empresas usam, do jeito que cabe na rotina de quem toca o próprio negócio.
                         </p>
                     </div>
-
-                    <div className="grid md:grid-cols-3 gap-8">
-                        <FeatureCard
-                            icon={<Target className="w-8 h-8 text-blue-600" />}
-                            title="Metas Claras"
-                            description="Defina objetivos mensuráveis e acompanhe os progressos."
+                    <div className="grid md:grid-cols-3 gap-6">
+                        <Passo
+                            numero={1}
+                            icon={<Target className="w-6 h-6 text-blue-600" />}
+                            titulo="Escolha a meta"
+                            texto="Faturamento, clientes novos, custos… Comece de um modelo pronto para o seu tipo de negócio."
                         />
-                        <FeatureCard
-                            icon={<Layout className="w-8 h-8 text-purple-600" />}
-                            title="Planos de Ação"
-                            description="Quebre grandes objetivos em tarefas com responsável e prazo, e acompanhe o que já foi feito."
+                        <Passo
+                            numero={2}
+                            icon={<ListChecks className="w-6 h-6 text-blue-600" />}
+                            titulo="Monte o plano de ação"
+                            texto="Cada ação tem responsável, prazo e quanto deve trazer. O Supgest avisa se o plano não cobre a meta."
                         />
-                        <FeatureCard
-                            icon={<BarChart3 className="w-8 h-8 text-green-600" />}
-                            title="Método de gestão"
-                            description="O mesmo método utilizado pelas grandes empresas de maneira simples e eficiente."
+                        <Passo
+                            numero={3}
+                            icon={<TrendingUp className="w-6 h-6 text-blue-600" />}
+                            titulo="Acompanhe e corrija"
+                            texto="Registre o resultado real e veja se está no ritmo. Se não estiver, o Supgest mostra o que fazer."
                         />
                     </div>
                 </div>
             </section>
 
-            {/* CTA Section */}
+            {/* Recursos */}
+            <section className="py-24">
+                <div className="max-w-7xl mx-auto px-4">
+                    <div className="text-center mb-14">
+                        <h2 className="text-3xl font-bold text-gray-900 mb-4">Tudo para a meta sair do papel</h2>
+                        <p className="text-gray-500 max-w-2xl mx-auto">
+                            Simples de usar, sem planilha e sem precisar de consultoria cara.
+                        </p>
+                    </div>
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <FeatureCard
+                            icon={<Sparkles className="w-7 h-7 text-blue-600" />}
+                            title="Modelos prontos"
+                            description="Metas e ações sugeridas para loja, restaurante e serviços. É só ajustar os números."
+                        />
+                        <FeatureCard
+                            icon={<Target className="w-7 h-7 text-purple-600" />}
+                            title="Plano que cobre a meta"
+                            description="Some o que cada ação deve trazer e saiba na hora se falta planejar alguma coisa."
+                        />
+                        <FeatureCard
+                            icon={<LineChart className="w-7 h-7 text-green-600" />}
+                            title="Planejado x realizado"
+                            description="Lance o resultado real e compare com o que as ações prometiam. Prazo e ritmo sempre à vista."
+                        />
+                        <FeatureCard
+                            icon={<LifeBuoy className="w-7 h-7 text-amber-600" />}
+                            title="O que fazer quando não bate"
+                            description="Diagnóstico da meta com passos práticos: ações atrasadas, plano curto, resultado abaixo do esperado."
+                        />
+                        <FeatureCard
+                            icon={<CalendarCheck className="w-7 h-7 text-blue-600" />}
+                            title="Revisão do mês guiada"
+                            description="Em 15 minutos: o que funcionou, o que não funcionou e qual a próxima ação."
+                        />
+                        <FeatureCard
+                            icon={<Mail className="w-7 h-7 text-purple-600" />}
+                            title="Resumo semanal por e-mail"
+                            description="Toda segunda, a situação das metas e as ações da semana, para nada ficar esquecido."
+                        />
+                    </div>
+                </div>
+            </section>
+
+            {/* Preços */}
+            <section id="precos" className="py-24 bg-gray-50 scroll-mt-16">
+                <div className="max-w-4xl mx-auto px-4">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl font-bold text-gray-900 mb-4">Preço simples, por empresa</h2>
+                        <p className="text-gray-500">Sem cobrança por usuário. Cancele quando quiser.</p>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-6">
+                        <PlanCard
+                            nome="Grátis"
+                            preco="R$ 0"
+                            descricao="Para começar a organizar as metas"
+                            itens={['Até 2 indicadores', 'Ações e tarefas sem limite', 'Modelos prontos e diagnóstico da meta', 'Resumo semanal por e-mail']}
+                            botao="Começar grátis"
+                            onClick={cadastrar}
+                        />
+                        <PlanCard
+                            destaque
+                            nome="Pro"
+                            preco="R$ 29"
+                            descricao="Para acompanhar a empresa inteira"
+                            itens={['Indicadores ilimitados', 'Tudo do plano Grátis', 'Preço único por empresa', 'Cancele quando quiser']}
+                            botao="Começar e assinar depois"
+                            onClick={cadastrar}
+                        />
+                    </div>
+                </div>
+            </section>
+
+            {/* Perguntas frequentes */}
+            <section className="py-24">
+                <div className="max-w-3xl mx-auto px-4">
+                    <h2 className="text-3xl font-bold text-gray-900 mb-10 text-center">Perguntas frequentes</h2>
+                    <div className="space-y-4">
+                        <Pergunta p="Preciso de cartão de crédito para começar?" r="Não. O plano Grátis não pede cartão. Você só informa o cartão se decidir assinar o Pro." />
+                        <Pergunta p="Funciona no celular?" r="Sim. O Supgest funciona no navegador do celular e do computador, sem instalar nada." />
+                        <Pergunta p="Nunca fiz planejamento. Vou conseguir usar?" r="Sim. Os modelos prontos já trazem a meta e as ações sugeridas, e o Supgest mostra o próximo passo quando algo sai do ritmo." />
+                        <Pergunta p="Como cancelo o Pro?" r="Em Minha conta, pelo portal de pagamento. O Pro continua ativo até o fim do mês já pago." />
+                    </div>
+                </div>
+            </section>
+
+            {/* CTA final */}
             <section className="py-24 bg-[#0F172A] text-white relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600 rounded-full blur-[128px] opacity-20 transform translate-x-1/2 -translate-y-1/2"></div>
-
                 <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
-                    <h2 className="text-4xl font-bold mb-8">Pronto para elevar o nível da sua gestão?</h2>
-                    <p className="text-xl text-gray-400 mb-10 leading-relaxed">
-                        Junte-se a gestores que transformaram a maneira de acompanhar resultados.
-                        Crie sua conta gratuita hoje mesmo.
+                    <h2 className="text-3xl sm:text-4xl font-bold mb-6">Comece pela meta que mais importa agora</h2>
+                    <p className="text-lg sm:text-xl text-gray-400 mb-10 leading-relaxed">
+                        Em 2 minutos você cria a meta, monta o plano e sabe o que fazer esta semana.
                     </p>
                     <button
-                        onClick={() => navigate('/cadastro')}
+                        onClick={cadastrar}
                         className="px-10 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-blue-500/30 transition-all transform hover:-translate-y-1"
                     >
-                        Criar Conta Gratuita
+                        Criar conta grátis
                     </button>
-                    <p className="mt-6 text-sm text-gray-500">
-                        Não é necessário cartão de crédito • Plano gratuito disponível
+                    <p className="mt-6 text-sm text-gray-500 flex items-center justify-center gap-2">
+                        <Smartphone className="w-4 h-4" /> Sem cartão de crédito • Sem instalar nada
                     </p>
                 </div>
             </section>
@@ -141,7 +236,7 @@ export const LandingPage = () => {
                         <img src="/logo.png" alt="Supgest Logo" className="w-10 h-10 object-contain opacity-50 grayscale hover:grayscale-0 transition-all" />
                         <span className="text-gray-400 font-medium">Supgest © 2026</span>
                     </div>
-                    <div className="flex gap-8 text-md text-green-500">
+                    <div className="flex flex-wrap justify-center gap-x-8 gap-y-2 text-md text-green-600">
                         <a href="https://wa.me/5531972466747" target="_blank" rel="noopener" className="hover:text-gray-900 transition-colors">WhatsApp: (31) 97246-6747</a>
                         <a href="/termos" className="text-gray-500 hover:text-gray-900 transition-colors">Termos de Uso</a>
                         <a href="/privacidade" className="text-gray-500 hover:text-gray-900 transition-colors">Privacidade</a>
@@ -151,6 +246,17 @@ export const LandingPage = () => {
         </div>
     );
 };
+
+const Passo = ({ numero, icon, titulo, texto }: { numero: number; icon: React.ReactNode; titulo: string; texto: string }) => (
+    <div className="p-8 bg-white rounded-2xl border border-gray-100 shadow-sm">
+        <div className="flex items-center gap-3 mb-4">
+            <span className="w-8 h-8 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center">{numero}</span>
+            <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">{icon}</div>
+        </div>
+        <h3 className="text-lg font-bold text-gray-900 mb-2">{titulo}</h3>
+        <p className="text-gray-500 leading-relaxed">{texto}</p>
+    </div>
+);
 
 const FeatureCard = ({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) => (
     <div className="p-8 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
@@ -162,4 +268,42 @@ const FeatureCard = ({ icon, title, description }: { icon: React.ReactNode, titl
             {description}
         </p>
     </div>
+);
+
+const PlanCard = ({ nome, preco, descricao, itens, botao, onClick, destaque = false }: {
+    nome: string; preco: string; descricao: string; itens: string[]; botao: string; onClick: () => void; destaque?: boolean;
+}) => (
+    <div className={`relative p-8 rounded-2xl border-2 bg-white ${destaque ? 'border-blue-500 shadow-lg' : 'border-gray-100'}`}>
+        {destaque && (
+            <span className="absolute -top-3 left-8 px-3 py-1 bg-blue-600 text-white text-xs font-bold rounded-full">MAIS COMPLETO</span>
+        )}
+        <h3 className="text-xl font-bold text-gray-900">{nome}</h3>
+        <p className="text-gray-500 text-sm mt-1">{descricao}</p>
+        <div className="mt-6 text-4xl font-bold text-gray-900">
+            {preco}<span className="text-base font-normal text-gray-500">/mês</span>
+        </div>
+        <ul className="mt-6 space-y-3">
+            {itens.map(item => (
+                <li key={item} className="flex items-start gap-2 text-gray-700">
+                    <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /> {item}
+                </li>
+            ))}
+        </ul>
+        <button
+            onClick={onClick}
+            className={`mt-8 w-full py-3 rounded-xl font-semibold transition-colors ${destaque ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'}`}
+        >
+            {botao}
+        </button>
+    </div>
+);
+
+const Pergunta = ({ p, r }: { p: string; r: string }) => (
+    <details className="group p-5 rounded-xl border border-gray-100 bg-white">
+        <summary className="cursor-pointer list-none flex justify-between items-center font-semibold text-gray-800">
+            {p}
+            <span className="text-gray-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span>
+        </summary>
+        <p className="mt-3 text-gray-600 leading-relaxed">{r}</p>
+    </details>
 );
