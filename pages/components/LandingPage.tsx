@@ -5,8 +5,9 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-// Página de entrada (destino dos anúncios). Mensagem central: metas que não
-// batem viram um plano de ação simples, e o Supgest mostra o que fazer.
+// Página de entrada (destino dos anúncios). Público: dono de pequeno negócio
+// sem formação em gestão (salão, padaria, loja). Linguagem do dia a dia, sem
+// jargão ("plano de ação", "indicador", "ritmo" ficam de fora).
 export const LandingPage = () => {
     const navigate = useNavigate();
     const cadastrar = () => navigate('/cadastro');
@@ -48,16 +49,16 @@ export const LandingPage = () => {
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
                         </span>
-                        Feito para donos de pequenas empresas
+                        Para salão, padaria, loja, oficina e todo pequeno negócio
                     </div>
 
                     <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-gray-900 mb-6 tracking-tight leading-tight max-w-4xl mx-auto">
-                        Suas metas não estão <span className="text-blue-600">batendo?</span>
+                        Quer vender mais, mas não sabe <span className="text-blue-600">por onde começar?</span>
                     </h1>
 
                     <p className="text-lg sm:text-xl text-gray-500 max-w-2xl mx-auto mb-10 leading-relaxed">
-                        O Supgest transforma cada meta em um plano de ação simples, mostra se você está no ritmo
-                        e diz o que fazer quando o resultado não vem.
+                        O Supgest te ajuda a decidir quanto quer ganhar no mês, anotar o que fazer para chegar lá
+                        e te avisa quando alguma coisa não está dando certo. Simples como uma lista de tarefas.
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -75,7 +76,7 @@ export const LandingPage = () => {
                             <ArrowRight className="w-5 h-5" />
                         </a>
                     </div>
-                    <p className="mt-4 text-sm text-gray-500">Sem cartão de crédito • Pronto em 2 minutos • Funciona no celular</p>
+                    <p className="mt-4 text-sm text-gray-500">Grátis para começar • Sem cartão de crédito • Funciona no celular</p>
 
                     {/* Dashboard Preview */}
                     <div className="mt-16 relative mx-auto max-w-5xl">
@@ -83,7 +84,7 @@ export const LandingPage = () => {
                         <div className="relative bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-100 p-2">
                             <img
                                 src="/dashboard-preview.png"
-                                alt="Tela do Supgest com indicadores e planos de ação"
+                                alt="Tela do Supgest no computador, com objetivos e tarefas do negócio"
                                 className="w-full h-auto rounded-xl opacity-90 hover:opacity-100 transition-opacity"
                             />
                         </div>
@@ -97,27 +98,27 @@ export const LandingPage = () => {
                     <div className="text-center mb-14">
                         <h2 className="text-3xl font-bold text-gray-900 mb-4">Como funciona</h2>
                         <p className="text-gray-500 max-w-2xl mx-auto">
-                            O método que as grandes empresas usam, do jeito que cabe na rotina de quem toca o próprio negócio.
+                            Três passos. Não precisa entender de gestão.
                         </p>
                     </div>
                     <div className="grid md:grid-cols-3 gap-6">
                         <Passo
                             numero={1}
                             icon={<Target className="w-6 h-6 text-blue-600" />}
-                            titulo="Escolha a meta"
-                            texto="Faturamento, clientes novos, custos… Comece de um modelo pronto para o seu tipo de negócio."
+                            titulo="Diga o que você quer alcançar"
+                            texto="Por exemplo: faturar R$ 30 mil no mês, ou ter 20 clientes novas no salão."
                         />
                         <Passo
                             numero={2}
                             icon={<ListChecks className="w-6 h-6 text-blue-600" />}
-                            titulo="Monte o plano de ação"
-                            texto="Cada ação tem responsável, prazo e quanto deve trazer. O Supgest avisa se o plano não cobre a meta."
+                            titulo="Anote o que vai fazer para chegar lá"
+                            texto="Por exemplo: promoção de terça, pedir indicação para as clientes, postar no Instagram. Quem faz e até quando."
                         />
                         <Passo
                             numero={3}
                             icon={<TrendingUp className="w-6 h-6 text-blue-600" />}
-                            titulo="Acompanhe e corrija"
-                            texto="Registre o resultado real e veja se está no ritmo. Se não estiver, o Supgest mostra o que fazer."
+                            titulo="Acompanhe e receba avisos"
+                            texto="Marque o que já foi feito e anote quanto vendeu. Se estiver ficando para trás, o Supgest mostra o que dá para fazer."
                         />
                     </div>
                 </div>
@@ -127,41 +128,41 @@ export const LandingPage = () => {
             <section className="py-24">
                 <div className="max-w-7xl mx-auto px-4">
                     <div className="text-center mb-14">
-                        <h2 className="text-3xl font-bold text-gray-900 mb-4">Tudo para a meta sair do papel</h2>
+                        <h2 className="text-3xl font-bold text-gray-900 mb-4">O que o Supgest faz por você</h2>
                         <p className="text-gray-500 max-w-2xl mx-auto">
-                            Simples de usar, sem planilha e sem precisar de consultoria cara.
+                            Sem planilha complicada e sem precisar pagar consultoria.
                         </p>
                     </div>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         <FeatureCard
                             icon={<Sparkles className="w-7 h-7 text-blue-600" />}
-                            title="Modelos prontos"
-                            description="Metas e ações sugeridas para loja, restaurante e serviços. É só ajustar os números."
+                            title="Ideias prontas para o seu negócio"
+                            description="Salão, padaria, loja ou serviço: o Supgest já sugere o que fazer para vender mais. Você só ajusta os números."
                         />
                         <FeatureCard
                             icon={<Target className="w-7 h-7 text-purple-600" />}
-                            title="Plano que cobre a meta"
-                            description="Some o que cada ação deve trazer e saiba na hora se falta planejar alguma coisa."
+                            title="Avisa se está faltando alguma coisa"
+                            description="Se o que você anotou não é suficiente para chegar no que quer, ele te avisa na hora."
                         />
                         <FeatureCard
                             icon={<LineChart className="w-7 h-7 text-green-600" />}
-                            title="Planejado x realizado"
-                            description="Lance o resultado real e compare com o que as ações prometiam. Prazo e ritmo sempre à vista."
+                            title="Mostra se está dando certo"
+                            description="Anote quanto vendeu e veja se está perto ou longe do que queria, e quantos dias ainda faltam."
                         />
                         <FeatureCard
                             icon={<LifeBuoy className="w-7 h-7 text-amber-600" />}
-                            title="O que fazer quando não bate"
-                            description="Diagnóstico da meta com passos práticos: ações atrasadas, plano curto, resultado abaixo do esperado."
+                            title="Ajuda quando não está dando certo"
+                            description="Dicas simples do que fazer: tarefa atrasada, ideia que não trouxe cliente, mês mais fraco que o esperado."
                         />
                         <FeatureCard
                             icon={<CalendarCheck className="w-7 h-7 text-blue-600" />}
-                            title="Revisão do mês guiada"
-                            description="Em 15 minutos: o que funcionou, o que não funcionou e qual a próxima ação."
+                            title="Conversa de fim de mês"
+                            description="Uma vez por mês, três perguntas rápidas: o que deu certo, o que não deu e o que fazer agora."
                         />
                         <FeatureCard
                             icon={<Mail className="w-7 h-7 text-purple-600" />}
-                            title="Resumo semanal por e-mail"
-                            description="Toda segunda, a situação das metas e as ações da semana, para nada ficar esquecido."
+                            title="Lembrete toda segunda"
+                            description="Você recebe no e-mail o que precisa fazer na semana, para nada ficar esquecido."
                         />
                     </div>
                 </div>
@@ -171,15 +172,15 @@ export const LandingPage = () => {
             <section id="precos" className="py-24 bg-gray-50 scroll-mt-16">
                 <div className="max-w-4xl mx-auto px-4">
                     <div className="text-center mb-12">
-                        <h2 className="text-3xl font-bold text-gray-900 mb-4">Preço simples, por empresa</h2>
-                        <p className="text-gray-500">Sem cobrança por usuário. Cancele quando quiser.</p>
+                        <h2 className="text-3xl font-bold text-gray-900 mb-4">Quanto custa</h2>
+                        <p className="text-gray-500">Comece de graça. Um preço só para o seu negócio, não importa quantas pessoas usem.</p>
                     </div>
                     <div className="grid md:grid-cols-2 gap-6">
                         <PlanCard
                             nome="Grátis"
                             preco="R$ 0"
-                            descricao="Para começar a organizar as metas"
-                            itens={['Até 2 indicadores', 'Ações e tarefas sem limite', 'Modelos prontos e diagnóstico da meta', 'Resumo semanal por e-mail']}
+                            descricao="Para começar"
+                            itens={['Até 2 objetivos (ex.: vendas e clientes novos)', 'Tarefas sem limite', 'Ideias prontas e dicas', 'Lembrete toda segunda no e-mail']}
                             botao="Começar grátis"
                             onClick={cadastrar}
                         />
@@ -187,9 +188,9 @@ export const LandingPage = () => {
                             destaque
                             nome="Pro"
                             preco="R$ 29"
-                            descricao="Para acompanhar a empresa inteira"
-                            itens={['Indicadores ilimitados', 'Tudo do plano Grátis', 'Preço único por empresa', 'Cancele quando quiser']}
-                            botao="Começar e assinar depois"
+                            descricao="Para cuidar do negócio inteiro"
+                            itens={['Objetivos sem limite', 'Tudo do plano Grátis', 'Um preço só para o negócio todo', 'Cancele quando quiser, sem multa']}
+                            botao="Começar grátis e assinar depois"
                             onClick={cadastrar}
                         />
                     </div>
@@ -201,10 +202,10 @@ export const LandingPage = () => {
                 <div className="max-w-3xl mx-auto px-4">
                     <h2 className="text-3xl font-bold text-gray-900 mb-10 text-center">Perguntas frequentes</h2>
                     <div className="space-y-4">
-                        <Pergunta p="Preciso de cartão de crédito para começar?" r="Não. O plano Grátis não pede cartão. Você só informa o cartão se decidir assinar o Pro." />
-                        <Pergunta p="Funciona no celular?" r="Sim. O Supgest funciona no navegador do celular e do computador, sem instalar nada." />
-                        <Pergunta p="Nunca fiz planejamento. Vou conseguir usar?" r="Sim. Os modelos prontos já trazem a meta e as ações sugeridas, e o Supgest mostra o próximo passo quando algo sai do ritmo." />
-                        <Pergunta p="Como cancelo o Pro?" r="Em Minha conta, pelo portal de pagamento. O Pro continua ativo até o fim do mês já pago." />
+                        <Pergunta p="Preciso entender de gestão para usar?" r="Não. Se você sabe fazer uma lista de tarefas, sabe usar o Supgest. Ele já traz ideias prontas para o seu tipo de negócio." />
+                        <Pergunta p="Preciso de cartão de crédito para começar?" r="Não. O plano Grátis não pede cartão. Você só informa o cartão se quiser assinar o Pro." />
+                        <Pergunta p="Funciona no celular?" r="Sim. É só abrir supgest.com no navegador do celular. Não precisa instalar nada." />
+                        <Pergunta p="E se eu quiser cancelar o Pro?" r="Você cancela sozinho, em Minha conta, a qualquer momento e sem multa. O Pro continua até o fim do mês que você já pagou." />
                     </div>
                 </div>
             </section>
@@ -213,15 +214,15 @@ export const LandingPage = () => {
             <section className="py-24 bg-[#0F172A] text-white relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600 rounded-full blur-[128px] opacity-20 transform translate-x-1/2 -translate-y-1/2"></div>
                 <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
-                    <h2 className="text-3xl sm:text-4xl font-bold mb-6">Comece pela meta que mais importa agora</h2>
+                    <h2 className="text-3xl sm:text-4xl font-bold mb-6">Comece pelo que mais importa agora</h2>
                     <p className="text-lg sm:text-xl text-gray-400 mb-10 leading-relaxed">
-                        Em 2 minutos você cria a meta, monta o plano e sabe o que fazer esta semana.
+                        Vender mais, ter mais clientes ou gastar menos. Em poucos minutos você sabe o que fazer esta semana.
                     </p>
                     <button
                         onClick={cadastrar}
                         className="px-10 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-blue-500/30 transition-all transform hover:-translate-y-1"
                     >
-                        Criar conta grátis
+                        Quero começar grátis
                     </button>
                     <p className="mt-6 text-sm text-gray-500 flex items-center justify-center gap-2">
                         <Smartphone className="w-4 h-4" /> Sem cartão de crédito • Sem instalar nada
