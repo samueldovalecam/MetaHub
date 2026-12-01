@@ -151,7 +151,11 @@ export const Dashboard = () => {
       fetchIndicators();
       fetchProfile();
     }
-  }, [session]);
+    // Depende só do ID do usuário: o Supabase troca o objeto `session` a cada
+    // renovação de token e ao voltar para a aba, e isso jogava a pessoa de
+    // volta para "Indicadores" e recarregava tudo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.user?.id]);
 
   // Check for Stripe success return.
   // The plan is ONLY changed by the stripe-webhook Edge Function (server side).
@@ -191,7 +195,8 @@ export const Dashboard = () => {
 
     waitForPlan();
     return () => { cancelled = true; };
-  }, [session]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.user?.id]);
 
   if (loading) {
     return <div className="flex h-screen items-center justify-center bg-[#f8fafc]">Carregando...</div>;
