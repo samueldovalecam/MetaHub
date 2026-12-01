@@ -7,6 +7,7 @@ export const INITIAL_USER: UserProfile = {
   phone: '',
   plan: 'free',
   whatsappNotifications: false,
+  weeklySummary: true,
 };
 
 // Link de pagamento do Plano Pro. Defina VITE_STRIPE_CHECKOUT_URL na hospedagem

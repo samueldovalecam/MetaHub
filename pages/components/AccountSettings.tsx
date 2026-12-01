@@ -1,13 +1,14 @@
 
 import React, { useEffect, useState } from 'react';
 import { UserProfile, PlanType } from '../types';
-import { CheckCircle2, XCircle, Zap, Loader2, MessageCircle } from 'lucide-react';
+import { CheckCircle2, XCircle, Zap, Loader2, MessageCircle, Mail } from 'lucide-react';
 
 interface AccountSettingsProps {
   user: UserProfile;
   onUpdatePlan: (plan: PlanType) => void;
   onManageSubscription: () => void;
   onSaveProfile: (data: { name: string; phone: string }) => Promise<boolean>;
+  onToggleWeeklySummary: () => void;
   indicatorCount: number;
 }
 
@@ -22,7 +23,7 @@ const formatPhone = (raw: string) => {
 const inputClass =
   'w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500';
 
-export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdatePlan, onManageSubscription, onSaveProfile, indicatorCount }) => {
+export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdatePlan, onManageSubscription, onSaveProfile, onToggleWeeklySummary, indicatorCount }) => {
   const isPro = user.plan === 'basic';
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone || '');
@@ -104,7 +105,26 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
       </form>
 
       <h3 className="text-lg font-medium text-gray-700 mb-4">Notificações</h3>
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 space-y-5">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 shrink-0 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
+            <Mail className="w-5 h-5" />
+          </div>
+          <div className="flex-1">
+            <h4 className="font-medium text-gray-800">Resumo semanal por e-mail</h4>
+            <p className="text-sm text-gray-500">Toda segunda: situação das metas, ações atrasadas e ações da semana.</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={user.weeklySummary}
+            aria-label="Receber resumo semanal por e-mail"
+            onClick={onToggleWeeklySummary}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${user.weeklySummary ? 'bg-blue-600' : 'bg-gray-200'}`}
+          >
+            <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${user.weeklySummary ? 'translate-x-6' : 'translate-x-1'}`} />
+          </button>
+        </div>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 shrink-0 bg-green-100 rounded-full flex items-center justify-center text-green-600">
             <MessageCircle className="w-5 h-5" />

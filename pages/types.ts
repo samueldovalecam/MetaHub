@@ -54,4 +54,5 @@ export interface UserProfile {
   phone?: string;
   plan: PlanType;
   whatsappNotifications: boolean;
+  weeklySummary: boolean; // resumo semanal por e-mail
 }

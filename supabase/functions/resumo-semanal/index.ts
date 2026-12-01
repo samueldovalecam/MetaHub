@@ -1,0 +1,168 @@
+// Resumo semanal por e-mail (toda segunda, chamado pelo pg_cron).
+//
+// Segurança: só roda com o cabeçalho x-cron-token igual ao código guardado em
+// private.cron_tokens (o agendador lê de lá). Deploy com "Verify JWT" desligado.
+// Secrets necessários: RESEND_API_KEY (SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY
+// já vêm do Supabase).
+//
+// Corpo opcional: { "user_id": "<uuid>" } envia só para esse usuário (teste).
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
+const APP_URL = "https://www.supgest.com/app";
+const FROM = "Supgest <nao-responda@supgest.com>";
+
+const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
+
+type Unit = "currency" | "percent" | "number";
+
+const DIA = 86400000;
+const hojeBR = () => {
+  // Data de hoje em Brasília (UTC-3), à meia-noite UTC para comparar datas AAAA-MM-DD.
+  const agora = new Date(Date.now() - 3 * 3600000);
+  return Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth(), agora.getUTCDate());
+};
+const dataMs = (iso: string) => {
+  const [a, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return Date.UTC(a, m - 1, d);
+};
+const fmtData = (iso: string) => {
+  const [a, m, d] = iso.slice(0, 10).split("-");
+  return `${d}/${m}`;
+};
+const fmt = (v: number, unit: Unit) => {
+  if (unit === "currency") return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  if (unit === "percent") return `${v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+  return v.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+};
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// Mesma regra do app (lib/indicatorStatus.ts).
+function ritmo(ind: any, atual: number, hoje: number) {
+  const inicial = Number(ind.initial_value);
+  const meta = Number(ind.target_value);
+  const total = meta - inicial;
+  const progresso = total === 0 ? 1 : (atual - inicial) / total;
+  if (progresso >= 1) return { texto: "Meta batida", cor: "#15803d" };
+  if (!ind.target_date) return { texto: "Sem prazo", cor: "#6b7280" };
+  const fim = dataMs(ind.target_date);
+  const inicio = Math.min(dataMs(ind.created_at), fim);
+  if (hoje > fim) return { texto: "Prazo vencido", cor: "#b91c1c" };
+  const t = fim - inicio <= 0 ? 1 : Math.min(Math.max((hoje - inicio) / (fim - inicio), 0), 1);
+  return progresso + 0.1 >= t
+    ? { texto: "No ritmo", cor: "#15803d" }
+    : { texto: "Abaixo do ritmo", cor: "#b45309" };
+}
+
+function montarEmail(nome: string, indicadores: any[]) {
+  const hoje = hojeBR();
+  let totalAtrasadas = 0;
+  let totalSemana = 0;
+
+  const blocos = indicadores.map((ind) => {
+    const unit = ind.unit as Unit;
+    const acoes = ind.actions ?? [];
+    const concluidas = acoes.filter((a: any) => a.completed).reduce((s: number, a: any) => s + Number(a.contribution), 0);
+    const medicoes = [...(ind.indicator_measurements ?? [])].sort((a: any, b: any) =>
+      b.measured_at.localeCompare(a.measured_at) || b.created_at.localeCompare(a.created_at));
+    const atual = medicoes.length ? Number(medicoes[0].value) : Number(ind.initial_value) + concluidas;
+    const r = ritmo(ind, atual, hoje);
+    const pendentes = acoes.filter((a: any) => !a.completed && a.deadline);
+    const atrasadas = pendentes.filter((a: any) => dataMs(a.deadline) < hoje);
+    const semana = pendentes.filter((a: any) => dataMs(a.deadline) >= hoje && dataMs(a.deadline) <= hoje + 7 * DIA);
+    totalAtrasadas += atrasadas.length;
+    totalSemana += semana.length;
+
+    const lista = (titulo: string, itens: any[], cor: string) =>
+      itens.length
+        ? `<p style="margin:10px 0 4px;font-size:13px;color:${cor};font-weight:600">${titulo}</p>
+           <ul style="margin:0;padding-left:18px;font-size:13px;color:#374151">
+             ${itens.slice(0, 5).map((a: any) =>
+               `<li>${esc(a.title)} <span style="color:#6b7280">· ${esc(a.responsible || "")} · ${fmtData(a.deadline)}</span></li>`).join("")}
+           </ul>`
+        : "";
+
+    return `
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:0 0 12px">
+        <div style="font-size:16px;font-weight:700;color:#111827">${esc(ind.title)}</div>
+        <div style="margin-top:4px;font-size:14px;color:#374151">
+          Atual <b>${fmt(atual, unit)}</b> · Meta <b>${fmt(Number(ind.target_value), unit)}</b>
+          · <span style="color:${r.cor};font-weight:600">${r.texto}</span>
+        </div>
+        ${lista(`${atrasadas.length} ação(ões) atrasada(s)`, atrasadas, "#b91c1c")}
+        ${lista("Para esta semana", semana, "#1d4ed8")}
+      </div>`;
+  });
+
+  const resumo = totalAtrasadas
+    ? `Você tem <b>${totalAtrasadas} ação(ões) atrasada(s)</b> e ${totalSemana} para esta semana.`
+    : totalSemana
+      ? `Você tem <b>${totalSemana} ação(ões)</b> para esta semana.`
+      : "Nenhuma ação atrasada. Aproveite para registrar os resultados da semana.";
+
+  const html = `
+  <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#111827">
+    <h2 style="margin:0 0 4px">Seu resumo da semana</h2>
+    <p style="margin:0 0 20px;color:#4b5563">Olá${nome ? `, ${esc(nome)}` : ""}! ${resumo}</p>
+    ${blocos.join("")}
+    <p style="margin:24px 0">
+      <a href="${APP_URL}" style="display:inline-block;padding:12px 24px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold">Abrir o Supgest</a>
+    </p>
+    <p style="font-size:12px;color:#9ca3af">
+      Você recebe este resumo toda segunda-feira. Para parar de receber, desligue em Minha conta no Supgest.
+    </p>
+  </div>`;
+
+  const assunto = totalAtrasadas
+    ? `Supgest: ${totalAtrasadas} ação(ões) atrasada(s) esta semana`
+    : "Supgest: seu resumo da semana";
+  return { html, assunto };
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+
+  const token = req.headers.get("x-cron-token") ?? "";
+  const { data: valido } = await supabase.rpc("cron_token_valido", { p_name: "resumo-semanal", p_token: token });
+  if (!valido) return new Response("Unauthorized", { status: 401 });
+  if (!RESEND_API_KEY) return new Response("RESEND_API_KEY não configurada", { status: 500 });
+
+  let userId: string | null = null;
+  try {
+    const body = await req.json();
+    userId = typeof body?.user_id === "string" ? body.user_id : null;
+  } catch { /* corpo vazio */ }
+
+  const { data: destinatarios, error } = await supabase.rpc("resumo_semanal_destinatarios", { p_user_id: userId });
+  if (error) return new Response(`Erro ao listar destinatários: ${error.message}`, { status: 500 });
+
+  const resultado = { enviados: 0, falhas: [] as string[] };
+
+  for (const d of destinatarios ?? []) {
+    const { data: indicadores } = await supabase
+      .from("indicators")
+      .select("*, actions(*), indicator_measurements(*)")
+      .eq("user_id", d.id)
+      .order("created_at", { ascending: true });
+    if (!indicadores?.length) continue;
+
+    const { html, assunto } = montarEmail(d.full_name ?? "", indicadores);
+    const resp = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: FROM, to: [d.email], subject: assunto, html }),
+    });
+    if (resp.ok) resultado.enviados++;
+    else resultado.falhas.push(`${d.id}: ${resp.status} ${await resp.text()}`);
+
+    // Limite do Resend: poucas requisições por segundo.
+    await new Promise((r) => setTimeout(r, 600));
+  }
+
+  console.log("Resumo semanal:", JSON.stringify(resultado));
+  return new Response(JSON.stringify(resultado), { headers: { "Content-Type": "application/json" } });
+});

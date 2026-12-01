@@ -175,7 +175,8 @@ export const Dashboard = () => {
         name: data.full_name || session.user.user_metadata?.full_name || prev.name,
         phone: data.phone || '',
         plan: data.plan as PlanType,
-        whatsappNotifications: data.whatsapp_notifications
+        whatsappNotifications: data.whatsapp_notifications,
+        weeklySummary: data.weekly_summary !== false,
       }));
     }
   };
@@ -593,6 +594,19 @@ export const Dashboard = () => {
     await fetchIndicators();
   };
 
+  // Liga/desliga o resumo semanal por e-mail.
+  const handleToggleWeeklySummary = async () => {
+    if (!session?.user) return;
+    const novo = !user.weeklySummary;
+    setUser(prev => ({ ...prev, weeklySummary: novo }));
+    const { error } = await supabase.from('profiles').update({ weekly_summary: novo }).eq('id', session.user.id);
+    if (error) {
+      console.error('Error toggling weekly summary:', error);
+      setUser(prev => ({ ...prev, weeklySummary: !novo }));
+      alert('Não foi possível alterar. Tente de novo.');
+    }
+  };
+
   // Salva nome e telefone. Plano, e-mail e dados da Stripe são protegidos no
   // banco (trigger protege_colunas_plano), então só esses dois campos vão.
   const handleSaveProfile = async ({ name, phone }: { name: string; phone: string }) => {
@@ -753,6 +767,7 @@ export const Dashboard = () => {
                 onUpdatePlan={handleUpdatePlan}
                 onManageSubscription={handleManageSubscription}
                 onSaveProfile={handleSaveProfile}
+                onToggleWeeklySummary={handleToggleWeeklySummary}
                 indicatorCount={indicators.length}
               />
               <div className="p-6">
