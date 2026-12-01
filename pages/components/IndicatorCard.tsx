@@ -3,7 +3,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Indicator } from '../types';
 import { ActionItemComponent } from './ActionItemComponent';
 import { parseDateOnly } from '../lib/dates';
-import { MoreVertical, PlusCircle, Calendar, Hash, AlertCircle, Trash2, Edit2, AlignLeft, User } from 'lucide-react';
+import { WarningTooltip } from './WarningTooltip';
+import { MoreVertical, PlusCircle, Calendar, Hash, Trash2, Edit2, AlignLeft, User } from 'lucide-react';
 
 interface IndicatorCardProps {
   indicator: Indicator;
@@ -100,16 +101,9 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                 {indicator.title}
               </h3>
               {isUnderPlanned && (
-                <div className="relative group cursor-help">
-                  <AlertCircle className="w-5 h-5 text-amber-500" />
-                  {/* Updated tooltip position: top-full (below) and left-0 (aligned left) or customized to avoid clipping */}
-                  <div className="absolute left-0 top-full mt-2 hidden group-hover:block w-52 p-2.5 bg-gray-800 text-white text-xs rounded-lg z-50 shadow-lg border border-gray-700">
-                    <div className="font-semibold mb-1 text-amber-300">Atenção</div>
-                    Faltam planejar {formatValue(missingPlanned)} em ações para a meta.
-                    {/* Little triangle pointing up */}
-                    <div className="absolute bottom-full left-2 border-4 border-transparent border-b-gray-800"></div>
-                  </div>
-                </div>
+                <WarningTooltip title="Atenção">
+                  Faltam planejar {formatValue(missingPlanned)} em ações para a meta.
+                </WarningTooltip>
               )}
             </div>
             {indicator.description && (
