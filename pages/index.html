@@ -5,6 +5,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Supgest</title>
+  <script>
+    // Autocorreção de deploy: se o JS principal (/assets/...) falhar ao carregar
+    // (durante um deploy o Cloudflare pode responder HTML no lugar do arquivo e o
+    // navegador guarda isso por horas), baixa de novo sem cache e recarrega 1 vez.
+    window.addEventListener('error', function (e) {
+      var el = e.target;
+      if (!el || el.tagName !== 'SCRIPT' || !el.src || el.src.indexOf('/assets/') === -1) return;
+      try { if (sessionStorage.getItem('supgest-reload')) return; sessionStorage.setItem('supgest-reload', '1'); } catch (_) { return; }
+      fetch(el.src, { cache: 'reload' }).catch(function () {}).then(function () { location.reload(); });
+    }, true);
+    window.addEventListener('load', function () {
+      setTimeout(function () { try { sessionStorage.removeItem('supgest-reload'); } catch (_) {} }, 10000);
+    });
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
