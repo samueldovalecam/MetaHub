@@ -49,7 +49,9 @@ export const WarningTooltip: React.FC<{ title: string; children: React.ReactNode
         onMouseLeave={close}
         onFocus={open}
         onBlur={close}
-        onClick={() => (pos ? close() : open())}
+        // Só abre: no celular o toque dispara mouseenter + click, e alternar
+        // aqui fechava a caixa na hora. Fecha ao tocar fora ou rolar.
+        onClick={open}
       >
         <AlertCircle className="w-5 h-5 text-amber-500" />
       </button>
