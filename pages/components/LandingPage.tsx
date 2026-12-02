@@ -164,9 +164,8 @@ export const LandingPage = () => {
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight max-w-2xl">
                     O que o Supgest faz por você
                 </h2>
-                <p className="mt-4 text-stone-600 max-w-xl">Sem planilha complicada e sem precisar pagar consultoria.</p>
 
-                <div className="mt-14 space-y-16 sm:space-y-20">
+                <div className="mt-12 space-y-16 sm:space-y-20">
                     <Recurso
                         titulo="Avisa quando o que você anotou não basta"
                         texto="Cada tarefa tem quanto deve trazer. Se a soma não chega na meta, o Supgest te avisa na hora, antes de o mês acabar."
