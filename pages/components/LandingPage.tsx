@@ -119,11 +119,10 @@ export const LandingPage = () => {
                 <div>
                     <p className="text-sm font-medium text-blue-700 mb-5">{v.chamada}</p>
                     <h1 className="font-display text-[2.1rem] sm:text-5xl lg:text-[3.4rem] font-bold leading-[1.1] tracking-tight">
-                        Quer faturar mais, mas não sabe por onde começar?
+                        Faturar mais começa com um plano simples
                     </h1>
                     <p className="mt-6 text-lg text-stone-600 leading-relaxed max-w-xl">
-                        O Supgest te ajuda a decidir quanto quer faturar no mês, anotar o que fazer para chegar lá
-                        e te avisa quando alguma coisa não está dando certo. Simples como uma lista de tarefas.
+                        Em poucos minutos você define quanto quer faturar, e o Supgest te ajuda em cada passo até chegar lá.
                     </p>
                     <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
                         <button
@@ -264,10 +263,10 @@ export const LandingPage = () => {
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
                     <div className="max-w-xl">
                         <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-                            Faturar mais começa com um plano simples
+                            Quer faturar mais, mas não sabe por onde começar?
                         </h2>
                         <p className="mt-4 text-stone-300">
-                            Em poucos minutos você define quanto quer faturar e sabe o que fazer esta semana para chegar lá.
+                            Crie sua conta grátis, diga quanto quer faturar e veja o que fazer já nesta semana.
                         </p>
                     </div>
                     <div>
