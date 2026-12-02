@@ -9,9 +9,48 @@ import { useNavigate } from 'react-router-dom';
 // setor e ticket (do comércio ao escritório/clínica), sem formação em gestão.
 // Linguagem do dia a dia, sem jargão ("plano de ação", "indicador", "ritmo").
 // Evitar citar só negócios de ticket baixo: afasta quem vende serviços de valor alto.
+// Mensagem central: faturar mais.
+//
+// Versões por setor: o link do anúncio leva ?para=servicos | comercio | alimentacao
+// e a página troca a frase de cima e os exemplos. Sem o parâmetro, versão geral.
+type Variante = { chamada: string; exemploMeta: string; exemploTarefas: string };
+
+const VARIANTES: Record<string, Variante> = {
+    geral: {
+        chamada: 'Para donos de pequenas e médias empresas que querem faturar mais',
+        exemploMeta: 'Por exemplo: passar de R$ 60 mil para R$ 100 mil de faturamento no mês.',
+        exemploTarefas: 'Por exemplo: pedir indicação para quem já é cliente, retomar orçamentos parados, postar no Instagram. Quem faz e até quando.',
+    },
+    servicos: {
+        chamada: 'Para clínicas, escritórios e prestadores de serviço que querem faturar mais',
+        exemploMeta: 'Por exemplo: faturar R$ 80 mil no mês fechando 5 contratos novos.',
+        exemploTarefas: 'Por exemplo: retomar orçamentos parados, pedir indicação para clientes satisfeitos, oferecer um serviço a mais para quem já é cliente. Quem faz e até quando.',
+    },
+    comercio: {
+        chamada: 'Para lojas e comércio que querem faturar mais',
+        exemploMeta: 'Por exemplo: faturar R$ 60 mil no mês aumentando o valor de cada venda.',
+        exemploTarefas: 'Por exemplo: montar kits e combos, oferecer um item a mais no caixa, chamar clientes antigos no WhatsApp. Quem faz e até quando.',
+    },
+    alimentacao: {
+        chamada: 'Para restaurantes, padarias e lanchonetes que querem faturar mais',
+        exemploMeta: 'Por exemplo: faturar R$ 50 mil no mês vendendo mais nos dias fracos.',
+        exemploTarefas: 'Por exemplo: prato do dia com preço fechado, reforçar o delivery, cartão fidelidade. Quem faz e até quando.',
+    },
+};
+
+const lerVariante = (): Variante => {
+    try {
+        const para = new URLSearchParams(window.location.search).get('para') || '';
+        return VARIANTES[para] || VARIANTES.geral;
+    } catch {
+        return VARIANTES.geral;
+    }
+};
+
 export const LandingPage = () => {
     const navigate = useNavigate();
     const cadastrar = () => navigate('/cadastro');
+    const v = React.useMemo(lerVariante, []);
 
     return (
         <div className="min-h-screen bg-white">
@@ -50,15 +89,15 @@ export const LandingPage = () => {
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
                         </span>
-                        Para quem tem o próprio negócio, de qualquer setor
+                        {v.chamada}
                     </div>
 
                     <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-gray-900 mb-6 tracking-tight leading-tight max-w-4xl mx-auto">
-                        Quer vender mais, mas não sabe <span className="text-blue-600">por onde começar?</span>
+                        Quer faturar mais, mas não sabe <span className="text-blue-600">por onde começar?</span>
                     </h1>
 
                     <p className="text-lg sm:text-xl text-gray-500 max-w-2xl mx-auto mb-10 leading-relaxed">
-                        O Supgest te ajuda a decidir quanto quer ganhar no mês, anotar o que fazer para chegar lá
+                        O Supgest te ajuda a decidir quanto quer faturar no mês, anotar o que fazer para chegar lá
                         e te avisa quando alguma coisa não está dando certo. Simples como uma lista de tarefas.
                     </p>
 
@@ -106,14 +145,14 @@ export const LandingPage = () => {
                         <Passo
                             numero={1}
                             icon={<Target className="w-6 h-6 text-blue-600" />}
-                            titulo="Diga o que você quer alcançar"
-                            texto="Por exemplo: faturar R$ 100 mil no mês, fechar 5 contratos novos ou conquistar 30 clientes."
+                            titulo="Diga quanto quer faturar"
+                            texto={v.exemploMeta}
                         />
                         <Passo
                             numero={2}
                             icon={<ListChecks className="w-6 h-6 text-blue-600" />}
                             titulo="Anote o que vai fazer para chegar lá"
-                            texto="Por exemplo: pedir indicação para quem já é cliente, retomar orçamentos parados, postar no Instagram. Quem faz e até quando."
+                            texto={v.exemploTarefas}
                         />
                         <Passo
                             numero={3}
@@ -138,7 +177,7 @@ export const LandingPage = () => {
                         <FeatureCard
                             icon={<Sparkles className="w-7 h-7 text-blue-600" />}
                             title="Ideias prontas para o seu negócio"
-                            description="Comércio, serviços, alimentação ou escritório: o Supgest já sugere o que fazer para vender mais. Você só ajusta os números."
+                            description="Comércio, serviços, alimentação ou escritório: o Supgest já sugere o que fazer para faturar mais. Você só ajusta os números."
                         />
                         <FeatureCard
                             icon={<Target className="w-7 h-7 text-purple-600" />}
@@ -215,9 +254,9 @@ export const LandingPage = () => {
             <section className="py-24 bg-[#0F172A] text-white relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600 rounded-full blur-[128px] opacity-20 transform translate-x-1/2 -translate-y-1/2"></div>
                 <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
-                    <h2 className="text-3xl sm:text-4xl font-bold mb-6">Comece pelo que mais importa agora</h2>
+                    <h2 className="text-3xl sm:text-4xl font-bold mb-6">Faturar mais começa com um plano simples</h2>
                     <p className="text-lg sm:text-xl text-gray-400 mb-10 leading-relaxed">
-                        Vender mais, ter mais clientes ou gastar menos. Em poucos minutos você sabe o que fazer esta semana.
+                        Em poucos minutos você define quanto quer faturar e sabe o que fazer esta semana para chegar lá.
                     </p>
                     <button
                         onClick={cadastrar}
