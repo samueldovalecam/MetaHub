@@ -7,12 +7,12 @@ const PASSOS = [
   {
     icon: Target,
     titulo: '1. Diga o que quer alcançar',
-    texto: 'Por exemplo: faturar R$ 30 mil no mês, ou ter 20 clientes novas. Você coloca quanto é hoje e onde quer chegar.',
+    texto: 'Por exemplo: faturar R$ 100 mil no mês, ou fechar 5 contratos novos. Você coloca quanto é hoje e onde quer chegar.',
   },
   {
     icon: ListChecks,
     titulo: '2. Anote o que vai fazer',
-    texto: 'Por exemplo: promoção de terça, pedir indicação, postar no Instagram. Quem faz, até quando e quanto deve trazer.',
+    texto: 'Por exemplo: pedir indicação, retomar orçamentos parados, postar no Instagram. Quem faz, até quando e quanto deve trazer.',
   },
   {
     icon: TrendingUp,

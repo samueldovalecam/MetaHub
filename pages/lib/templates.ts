@@ -28,7 +28,7 @@ export interface TemplateSegment {
 export const TEMPLATE_SEGMENTS: TemplateSegment[] = [
   {
     id: 'varejo',
-    label: 'Loja',
+    label: 'Comércio / loja',
     templates: [
       {
         id: 'varejo-faturamento',
@@ -59,7 +59,7 @@ export const TEMPLATE_SEGMENTS: TemplateSegment[] = [
   },
   {
     id: 'alimentacao',
-    label: 'Padaria, restaurante, lanchonete',
+    label: 'Alimentação (restaurante, padaria…)',
     templates: [
       {
         id: 'alimentacao-faturamento',
@@ -90,7 +90,7 @@ export const TEMPLATE_SEGMENTS: TemplateSegment[] = [
   },
   {
     id: 'servicos',
-    label: 'Salão, estética, oficina, serviços',
+    label: 'Serviços (clínica, escritório, salão, oficina…)',
     templates: [
       {
         id: 'servicos-clientes',

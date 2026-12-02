@@ -5,9 +5,10 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-// Página de entrada (destino dos anúncios). Público: dono de pequeno negócio
-// sem formação em gestão (salão, padaria, loja). Linguagem do dia a dia, sem
-// jargão ("plano de ação", "indicador", "ritmo" ficam de fora).
+// Página de entrada (destino dos anúncios). Público: dono de negócio de qualquer
+// setor e ticket (do comércio ao escritório/clínica), sem formação em gestão.
+// Linguagem do dia a dia, sem jargão ("plano de ação", "indicador", "ritmo").
+// Evitar citar só negócios de ticket baixo: afasta quem vende serviços de valor alto.
 export const LandingPage = () => {
     const navigate = useNavigate();
     const cadastrar = () => navigate('/cadastro');
@@ -49,7 +50,7 @@ export const LandingPage = () => {
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
                         </span>
-                        Para salão, padaria, loja, oficina e todo pequeno negócio
+                        Para quem tem o próprio negócio, de qualquer setor
                     </div>
 
                     <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-gray-900 mb-6 tracking-tight leading-tight max-w-4xl mx-auto">
@@ -106,13 +107,13 @@ export const LandingPage = () => {
                             numero={1}
                             icon={<Target className="w-6 h-6 text-blue-600" />}
                             titulo="Diga o que você quer alcançar"
-                            texto="Por exemplo: faturar R$ 30 mil no mês, ou ter 20 clientes novas no salão."
+                            texto="Por exemplo: faturar R$ 100 mil no mês, fechar 5 contratos novos ou conquistar 30 clientes."
                         />
                         <Passo
                             numero={2}
                             icon={<ListChecks className="w-6 h-6 text-blue-600" />}
                             titulo="Anote o que vai fazer para chegar lá"
-                            texto="Por exemplo: promoção de terça, pedir indicação para as clientes, postar no Instagram. Quem faz e até quando."
+                            texto="Por exemplo: pedir indicação para quem já é cliente, retomar orçamentos parados, postar no Instagram. Quem faz e até quando."
                         />
                         <Passo
                             numero={3}
@@ -137,7 +138,7 @@ export const LandingPage = () => {
                         <FeatureCard
                             icon={<Sparkles className="w-7 h-7 text-blue-600" />}
                             title="Ideias prontas para o seu negócio"
-                            description="Salão, padaria, loja ou serviço: o Supgest já sugere o que fazer para vender mais. Você só ajusta os números."
+                            description="Comércio, serviços, alimentação ou escritório: o Supgest já sugere o que fazer para vender mais. Você só ajusta os números."
                         />
                         <FeatureCard
                             icon={<Target className="w-7 h-7 text-purple-600" />}
