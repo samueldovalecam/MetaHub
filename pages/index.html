@@ -6,6 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Supgest</title>
   <script>
+    // Endereço único: supgest.com -> www.supgest.com. O login fica guardado por
+    // endereço, e o retorno do pagamento (Stripe) e os e-mails usam o www; sem
+    // isso, quem entrava sem "www" era deslogado ao voltar do pagamento.
+    if (location.hostname === 'supgest.com') {
+      location.replace('https://www.supgest.com' + location.pathname + location.search + location.hash);
+    }
+  </script>
+  <script>
     // Autocorreção de deploy: se o JS principal (/assets/...) falhar ao carregar
     // (durante um deploy o Cloudflare pode responder HTML no lugar do arquivo e o
     // navegador guarda isso por horas), baixa de novo sem cache e recarrega 1 vez.
