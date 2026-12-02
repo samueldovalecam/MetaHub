@@ -222,11 +222,11 @@ export const LandingPage = () => {
             {/* Preços */}
             <section id="precos" className="bg-stone-50 border-y border-stone-200 scroll-mt-16">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-                    <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Quanto custa</h2>
-                    <p className="mt-4 text-stone-600 max-w-xl">
+                    <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-center">Quanto custa</h2>
+                    <p className="mt-4 text-stone-600 max-w-xl mx-auto text-center">
                         Comece de graça. Um preço só para o seu negócio, não importa quantas pessoas usem.
                     </p>
-                    <div className="mt-10 grid md:grid-cols-2 gap-6 max-w-4xl">
+                    <div className="mt-10 grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
                         <Plano
                             nome="Grátis"
                             preco="R$ 0"
