@@ -51,11 +51,11 @@ function ritmo(ind: any, atual: number, hoje: number) {
   if (!ind.target_date) return { texto: "Sem prazo", cor: "#6b7280" };
   const fim = dataMs(ind.target_date);
   const inicio = Math.min(dataMs(ind.created_at), fim);
-  if (hoje > fim) return { texto: "Prazo vencido", cor: "#b91c1c" };
+  if (hoje > fim) return { texto: "Prazo acabou", cor: "#b91c1c" };
   const t = fim - inicio <= 0 ? 1 : Math.min(Math.max((hoje - inicio) / (fim - inicio), 0), 1);
   return progresso + 0.1 >= t
-    ? { texto: "No ritmo", cor: "#15803d" }
-    : { texto: "Abaixo do ritmo", cor: "#b45309" };
+    ? { texto: "Indo bem", cor: "#15803d" }
+    : { texto: "Ficando para trás", cor: "#b45309" };
 }
 
 function montarEmail(nome: string, indicadores: any[]) {
@@ -93,16 +93,16 @@ function montarEmail(nome: string, indicadores: any[]) {
           Atual <b>${fmt(atual, unit)}</b> · Meta <b>${fmt(Number(ind.target_value), unit)}</b>
           · <span style="color:${r.cor};font-weight:600">${r.texto}</span>
         </div>
-        ${lista(`${atrasadas.length} ação(ões) atrasada(s)`, atrasadas, "#b91c1c")}
+        ${lista(`${atrasadas.length} tarefa(s) atrasada(s)`, atrasadas, "#b91c1c")}
         ${lista("Para esta semana", semana, "#1d4ed8")}
       </div>`;
   });
 
   const resumo = totalAtrasadas
-    ? `Você tem <b>${totalAtrasadas} ação(ões) atrasada(s)</b> e ${totalSemana} para esta semana.`
+    ? `Você tem <b>${totalAtrasadas} tarefa(s) atrasada(s)</b> e ${totalSemana} para esta semana.`
     : totalSemana
-      ? `Você tem <b>${totalSemana} ação(ões)</b> para esta semana.`
-      : "Nenhuma ação atrasada. Aproveite para registrar os resultados da semana.";
+      ? `Você tem <b>${totalSemana} tarefa(s)</b> para esta semana.`
+      : "Nenhuma tarefa atrasada. Aproveite para anotar os resultados da semana.";
 
   const html = `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#111827">
@@ -118,7 +118,7 @@ function montarEmail(nome: string, indicadores: any[]) {
   </div>`;
 
   const assunto = totalAtrasadas
-    ? `Supgest: ${totalAtrasadas} ação(ões) atrasada(s) esta semana`
+    ? `Supgest: ${totalAtrasadas} tarefa(s) atrasada(s) esta semana`
     : "Supgest: seu resumo da semana";
   return { html, assunto };
 }
