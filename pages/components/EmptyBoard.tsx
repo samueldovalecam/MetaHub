@@ -6,18 +6,18 @@ import { Target, ListChecks, TrendingUp, Plus } from 'lucide-react';
 const PASSOS = [
   {
     icon: Target,
-    titulo: '1. Crie um indicador',
-    texto: 'O número que você quer melhorar, com o valor de hoje e a meta. Ex.: faturamento de R$ 50 mil para R$ 80 mil.',
+    titulo: '1. Diga o que quer alcançar',
+    texto: 'Por exemplo: faturar R$ 30 mil no mês, ou ter 20 clientes novas. Você coloca quanto é hoje e onde quer chegar.',
   },
   {
     icon: ListChecks,
-    titulo: '2. Planeje as ações',
-    texto: 'O que vai ser feito, por quem, até quando e quanto cada ação deve trazer para a meta.',
+    titulo: '2. Anote o que vai fazer',
+    texto: 'Por exemplo: promoção de terça, pedir indicação, postar no Instagram. Quem faz, até quando e quanto deve trazer.',
   },
   {
     icon: TrendingUp,
     titulo: '3. Acompanhe',
-    texto: 'Marque as ações concluídas e veja quanto falta. O Supgest avisa quando o plano não cobre a meta.',
+    texto: 'Marque o que já fez e anote quanto vendeu. O Supgest avisa quando alguma coisa está ficando para trás.',
   },
 ];
 
@@ -26,7 +26,7 @@ export const EmptyBoard: React.FC<{ onCreate: () => void }> = ({ onCreate }) => 
     <div className="max-w-3xl mx-auto px-4 py-10 sm:py-16 text-center">
       <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Bem-vindo ao Supgest</h2>
       <p className="mt-3 text-gray-600">
-        Transforme metas em planos de ação que a equipe realmente acompanha.
+        Organize o que você quer alcançar e o que fazer para chegar lá, de um jeito simples.
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3 text-left">
@@ -47,7 +47,7 @@ export const EmptyBoard: React.FC<{ onCreate: () => void }> = ({ onCreate }) => 
         className="mt-8 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg shadow-blue-200 transition-colors"
       >
         <Plus className="w-5 h-5" />
-        Criar meu primeiro indicador
+        Criar meu primeiro objetivo
       </button>
     </div>
   </div>

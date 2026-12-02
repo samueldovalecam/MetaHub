@@ -30,22 +30,22 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
   if (ind.actions.length === 0) {
     itens.push({
       kind: 'sem-acoes',
-      titulo: 'O plano ainda não tem ações',
-      explicacao: 'Meta sem ação é só um desejo. O primeiro passo é decidir o que vai ser feito.',
+      titulo: 'Ainda não tem nenhuma tarefa anotada',
+      explicacao: 'Meta sem tarefa é só um desejo. O primeiro passo é decidir o que vai ser feito.',
       passos: [
         'Liste 3 coisas que, se feitas, mais movem este número.',
         'Para cada uma, defina quem faz e até quando.',
-        'Estime quanto cada ação deve trazer para a meta.',
+        'Pense em quanto cada uma deve trazer.',
       ],
     });
   } else if (faltaPlanejar > 0) {
     itens.push({
       kind: 'plano-curto',
-      titulo: `O plano não cobre a meta: faltam ${fmt(faltaPlanejar)}`,
-      explicacao: 'Mesmo fazendo todas as ações pendentes, a meta não seria atingida.',
+      titulo: `O que você anotou não é suficiente: faltam ${fmt(faltaPlanejar)}`,
+      explicacao: 'Mesmo fazendo todas as tarefas que faltam, a meta não seria alcançada.',
       passos: [
-        'Crie uma nova ação que cubra a diferença.',
-        'Ou aumente o tamanho de uma ação que já funciona (mais clientes, mais dias, mais canais).',
+        'Anote mais uma tarefa que cubra a diferença.',
+        'Ou faça mais do que já está funcionando (mais dias de promoção, mais clientes avisados).',
         'Se a meta for irreal para o prazo, ajuste a meta ou o prazo. Melhor uma meta difícil e possível.',
       ],
     });
@@ -54,12 +54,12 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
   if (atrasadas.length > 0) {
     itens.push({
       kind: 'acoes-atrasadas',
-      titulo: `${atrasadas.length} ${atrasadas.length === 1 ? 'ação atrasada' : 'ações atrasadas'}`,
+      titulo: `${atrasadas.length} ${atrasadas.length === 1 ? 'tarefa atrasada' : 'tarefas atrasadas'}`,
       explicacao: `Atrasadas: ${atrasadas.slice(0, 3).map(a => a.title).join(', ')}${atrasadas.length > 3 ? '…' : ''}.`,
       passos: [
-        'Converse com o responsável: o que está travando?',
-        'Quebre a ação em tarefas menores, com prazo de poucos dias.',
-        'Se a ação não faz mais sentido, exclua e planeje outra no lugar.',
+        'Converse com quem ficou de fazer: o que está travando?',
+        'Divida a tarefa em etapas menores, com prazo de poucos dias.',
+        'Se a tarefa não faz mais sentido, apague e anote outra no lugar.',
       ],
     });
   }
@@ -68,12 +68,12 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
   if (temResultado && concluidas.length > 0 && (ind.plannedValue - ind.currentValue) * direcao > 0) {
     itens.push({
       kind: 'real-abaixo',
-      titulo: 'As ações foram feitas, mas o resultado não veio',
-      explicacao: `As ações concluídas previam ${fmt(ind.plannedValue)}; o resultado real está em ${fmt(ind.currentValue)}.`,
+      titulo: 'As tarefas foram feitas, mas o resultado não veio',
+      explicacao: `As tarefas feitas deveriam trazer ${fmt(ind.plannedValue)}, mas o número real está em ${fmt(ind.currentValue)}.`,
       passos: [
-        'A ação foi bem feita? (ex.: a campanha chegou nas pessoas certas?)',
-        'O cliente respondeu? Se não, o problema pode ser oferta, preço ou canal.',
-        'A estimativa de cada ação era realista? Ajuste os valores das próximas.',
+        'A tarefa foi bem feita? (ex.: a promoção chegou nas pessoas certas?)',
+        'Os clientes responderam? Se não, talvez seja a oferta, o preço ou o lugar onde você divulgou.',
+        'O quanto cada tarefa ia trazer era realista? Ajuste nas próximas.',
         'Repita o que trouxe resultado e troque o que não trouxe.',
       ],
     });
@@ -84,24 +84,24 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
   if (semResultadoRecente) {
     itens.push({
       kind: 'sem-resultado',
-      titulo: ultimo ? 'Resultado desatualizado' : 'Nenhum resultado real registrado',
-      explicacao: 'Sem o número real, não dá para saber se o plano está funcionando.',
-      passos: ['Registre o valor real de hoje em "Registrar resultado".', 'Combine um dia fixo do mês para atualizar.'],
+      titulo: ultimo ? 'Resultado antigo' : 'Nenhum resultado anotado',
+      explicacao: 'Sem o número de verdade, não dá para saber se está funcionando.',
+      passos: ['Anote o número de hoje em "Anotar resultado".', 'Combine um dia fixo do mês para atualizar.'],
     });
   }
 
   if ((pace.status === 'abaixo' || pace.status === 'vencido') && itens.length === 0) {
     itens.push({
       kind: 'ritmo',
-      titulo: pace.status === 'vencido' ? 'O prazo venceu antes da meta' : 'O indicador está abaixo do ritmo',
+      titulo: pace.status === 'vencido' ? 'O prazo acabou antes de chegar na meta' : 'Está ficando para trás',
       explicacao:
         pace.expectedNow !== undefined
           ? `Pelo prazo, já deveria estar em ${fmt(pace.expectedNow)}.`
           : 'A meta não foi atingida no prazo.',
       passos: [
-        'Veja quais ações mais trouxeram resultado e faça mais delas.',
-        'Planeje uma ação nova para recuperar a diferença.',
-        'Se necessário, defina um novo prazo realista e registre o aprendizado.',
+        'Veja quais tarefas mais trouxeram resultado e faça mais delas.',
+        'Anote uma tarefa nova para recuperar a diferença.',
+        'Se precisar, defina um novo prazo possível e anote o que aprendeu.',
       ],
     });
   }

@@ -132,7 +132,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
               type="text"
               autoFocus
               required
-              placeholder="Título da ação"
+              placeholder="O que vai ser feito?"
               className="w-full text-sm font-medium text-gray-800 border-b border-gray-300 pb-1 focus:border-blue-500 focus:outline-none"
               value={editActionTitle}
               onChange={(e) => setEditActionTitle(e.target.value)}
@@ -155,7 +155,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
             <input
               type="text"
               required
-              placeholder="Responsável"
+              placeholder="Quem faz?"
               className="w-full text-xs text-gray-600 pl-5 focus:outline-none bg-transparent"
               value={editActionResponsible}
               onChange={(e) => setEditActionResponsible(e.target.value)}
@@ -169,7 +169,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                 type="number"
                 step="any"
                 required
-                placeholder="Valor"
+                placeholder="Quanto deve trazer"
                 className="w-full text-xs bg-gray-50 rounded-md py-1.5 pl-6 pr-2 border border-gray-200 focus:ring-1 focus:ring-blue-500 outline-none"
                 value={editActionContribution}
                 onChange={(e) => setEditActionContribution(e.target.value)}
@@ -210,7 +210,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
           <div className="flex items-start gap-3">
             <button
               onClick={() => onToggleAction(action.id)}
-              aria-label={action.completed ? 'Marcar ação como pendente' : 'Concluir ação'}
+              aria-label={action.completed ? 'Marcar tarefa como não feita' : 'Marcar tarefa como feita'}
               className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors flex-shrink-0 ${action.completed ? 'bg-blue-600 border-blue-600' : 'border-gray-400 hover:border-blue-600'
                 }`}
             >
@@ -260,7 +260,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                     )}
                     {action.completed && action.completedAt && (
                       <div className="text-xs text-gray-400">
-                        Concluída em: {new Date(action.completedAt).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}
+                        Feita em: {new Date(action.completedAt).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}
                       </div>
                     )}
                   </div>
@@ -277,7 +277,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                     <button
                       onClick={startEditingAction}
                       className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-500 transition-all"
-                      title="Editar Ação"
+                      title="Editar tarefa"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
@@ -286,7 +286,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                     <button
                       onClick={() => onDeleteAction(action.id)}
                       className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-all"
-                      title="Excluir Ação"
+                      title="Excluir tarefa"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -311,7 +311,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                             type="text"
                             autoFocus
                             required
-                            placeholder="Título da tarefa"
+                            placeholder="Nome da etapa"
                             className="text-xs w-full p-1 border rounded focus:border-blue-500 outline-none"
                             value={editSubTaskTitle}
                             onChange={(e) => setEditSubTaskTitle(e.target.value)}
@@ -319,7 +319,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                           <input
                             type="text"
                             required
-                            placeholder="Responsável"
+                            placeholder="Quem faz?"
                             className="text-xs w-full p-1 border rounded focus:border-blue-500 outline-none"
                             value={editSubTaskResponsible}
                             onChange={(e) => setEditSubTaskResponsible(e.target.value)}
@@ -348,7 +348,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                         <div className="flex items-center gap-2 overflow-hidden flex-1">
                           <button
                             onClick={(e) => { e.stopPropagation(); onToggleSubTask(action.id, st.id); }}
-                            aria-label={st.completed ? 'Marcar tarefa como pendente' : 'Concluir tarefa'}
+                            aria-label={st.completed ? 'Marcar etapa como não feita' : 'Marcar etapa como feita'}
                             className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 ${st.completed ? 'bg-gray-400 border-gray-400' : 'border-gray-300 hover:border-blue-500'
                               }`}
                           >
@@ -393,7 +393,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                       type="text"
                       autoFocus
                       required
-                      placeholder="Nova tarefa..."
+                      placeholder="Nova etapa..."
                       className="flex-1 text-xs bg-gray-50 border-b border-gray-200 focus:border-blue-500 focus:outline-none py-1"
                       value={newSubTaskTitle}
                       onChange={(e) => setNewSubTaskTitle(e.target.value)}
@@ -403,7 +403,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                     <input
                       type="text"
                       required
-                      placeholder="Responsável"
+                      placeholder="Quem faz?"
                       className="flex-1 text-xs bg-gray-50 border-b border-gray-200 focus:border-blue-500 focus:outline-none py-1"
                       value={newSubTaskResponsible}
                       onChange={(e) => setNewSubTaskResponsible(e.target.value)}
@@ -430,7 +430,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                   onClick={() => setIsAddingSubTask(true)}
                   className="mt-2 pl-1 flex items-center gap-2 text-xs text-gray-400 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
-                  <Plus className="w-3 h-3" /> Adicionar tarefa
+                  <Plus className="w-3 h-3" /> Adicionar etapa
                 </button>
               )}
             </div>

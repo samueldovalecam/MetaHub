@@ -21,14 +21,14 @@ interface ReviewModalProps {
 const STATUS: Record<string, string> = {
   'sem-prazo': 'Sem prazo definido',
   batida: 'Meta batida',
-  'no-ritmo': 'No ritmo',
-  abaixo: 'Abaixo do ritmo',
-  vencido: 'Prazo vencido',
+  'no-ritmo': 'Indo bem',
+  abaixo: 'Ficando para trás',
+  vencido: 'Prazo acabou',
 };
 
 const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm';
 
-// Revisão do mês: passa por cada indicador, registra o resultado real,
+// Conversa do mês: passa por cada indicador, registra o resultado real,
 // o que funcionou / não funcionou e já planeja a próxima ação.
 export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, onClose, onSave }) => {
   const [step, setStep] = useState(0);
@@ -68,12 +68,12 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, on
     if (!ind) return;
     const temAcao = actionTitle.trim() !== '';
     if (temAcao && (!actionResponsible.trim() || actionContribution === '' || !actionDeadline)) {
-      setErro('Para criar a próxima ação, preencha responsável, valor e prazo.');
+      setErro('Para criar a próxima tarefa, preencha quem faz, quanto deve trazer e até quando.');
       return;
     }
     // Os aprendizados ficam na observação do resultado (ou na descrição da próxima ação).
     if (value === '' && !temAcao && (worked.trim() || notWorked.trim())) {
-      setErro('Informe o valor real (ou uma próxima ação) para guardar os aprendizados.');
+      setErro('Anote o número de hoje (ou uma próxima tarefa) para guardar o que você aprendeu.');
       return;
     }
     const nada = value === '' && !worked.trim() && !notWorked.trim() && !temAcao;
@@ -104,9 +104,9 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, on
           <div>
             <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
               <CalendarCheck className="w-5 h-5 text-blue-600" />
-              Revisão do mês
+              Conversa do mês
             </h3>
-            {!fim && <p className="text-sm text-gray-500 mt-0.5">Indicador {step + 1} de {total}</p>}
+            {!fim && <p className="text-sm text-gray-500 mt-0.5">Objetivo {step + 1} de {total}</p>}
           </div>
           <button onClick={onClose} aria-label="Fechar" className="text-gray-400 hover:text-gray-600">
             <X className="w-5 h-5" />
@@ -122,12 +122,12 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, on
         {fim ? (
           <div className="text-center py-6">
             <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto" />
-            <h4 className="mt-3 text-lg font-semibold text-gray-800">Revisão concluída</h4>
+            <h4 className="mt-3 text-lg font-semibold text-gray-800">Pronto!</h4>
             <p className="mt-1 text-sm text-gray-600">
-              Os resultados e aprendizados ficaram no histórico de cada indicador. Combine a próxima revisão para daqui a um mês.
+              O que você anotou ficou guardado em cada objetivo. Volte aqui daqui a um mês.
             </p>
             <button onClick={onClose} className="mt-6 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium">
-              Voltar aos indicadores
+              Voltar aos objetivos
             </button>
           </div>
         ) : (
@@ -147,7 +147,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, on
 
             <div>
               <label htmlFor="rev-valor" className="block text-sm font-medium text-gray-700 mb-1">
-                1. Qual o valor real hoje?
+                1. Qual é o número hoje?
               </label>
               <input id="rev-valor" type="number" step="any" value={value} onChange={e => setValue(e.target.value)} placeholder="Deixe em branco se não souber" className={inputClass} />
             </div>
@@ -163,13 +163,13 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, on
             </div>
 
             <div>
-              <span className="block text-sm font-medium text-gray-700 mb-1">4. Qual a próxima ação? (opcional)</span>
+              <span className="block text-sm font-medium text-gray-700 mb-1">4. O que você vai fazer agora? (opcional)</span>
               <div className="grid gap-2">
-                <input type="text" aria-label="Título da próxima ação" value={actionTitle} onChange={e => setActionTitle(e.target.value)} placeholder="O que vai ser feito" className={inputClass} />
+                <input type="text" aria-label="Próxima tarefa" value={actionTitle} onChange={e => setActionTitle(e.target.value)} placeholder="O que vai ser feito" className={inputClass} />
                 {actionTitle.trim() !== '' && (
                   <div className="grid grid-cols-3 gap-2">
-                    <input type="text" aria-label="Responsável" value={actionResponsible} onChange={e => setActionResponsible(e.target.value)} placeholder="Responsável" className={inputClass} />
-                    <input type="number" step="any" aria-label="Valor esperado" value={actionContribution} onChange={e => setActionContribution(e.target.value)} placeholder="Valor" className={inputClass} />
+                    <input type="text" aria-label="Responsável" value={actionResponsible} onChange={e => setActionResponsible(e.target.value)} placeholder="Quem faz?" className={inputClass} />
+                    <input type="number" step="any" aria-label="Valor esperado" value={actionContribution} onChange={e => setActionContribution(e.target.value)} placeholder="Quanto traz?" className={inputClass} />
                     <input type="date" aria-label="Prazo" value={actionDeadline} onChange={e => setActionDeadline(e.target.value)} className={`${inputClass} text-gray-700`} />
                   </div>
                 )}

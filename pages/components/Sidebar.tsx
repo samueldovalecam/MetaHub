@@ -54,7 +54,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => setIsListsExpanded(!isListsExpanded)}
             className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <span>Indicadores</span>
+            <span>Meus objetivos</span>
             {isListsExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
 
@@ -84,7 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-500 hover:bg-gray-100 rounded-r-full transition-colors text-left pl-6"
               >
                 <Plus className="w-4 h-4" />
-                <span>Criar novo indicador</span>
+                <span>Novo objetivo</span>
               </button>
             </div>
           )}
@@ -111,7 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {userPlan === 'basic' ? 'Pro' : 'Grátis'}
             </span>
             {userPlan === 'free' && (
-              <span className="text-[10px] bg-gray-200 px-1.5 py-0.5 rounded text-gray-600">Max 2 ind.</span>
+              <span className="text-[10px] bg-gray-200 px-1.5 py-0.5 rounded text-gray-600">Até 2 objetivos</span>
             )}
           </div>
         </div>

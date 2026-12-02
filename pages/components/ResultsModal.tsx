@@ -68,7 +68,7 @@ export const ResultsModal: React.FC<ResultsModalProps> = ({ indicator, onClose, 
           <div>
             <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
               <LineChart className="w-5 h-5 text-blue-600" />
-              Registrar resultado
+              Anotar resultado
             </h3>
             <p className="text-sm text-gray-500 mt-0.5">{indicator.title}</p>
           </div>
@@ -78,14 +78,14 @@ export const ResultsModal: React.FC<ResultsModalProps> = ({ indicator, onClose, 
         </div>
 
         <p className="text-sm text-gray-600 mb-4">
-          Lance o valor real do indicador, como o faturamento fechado do mês. Assim você vê se as ações estão trazendo o resultado esperado.
+          Anote o número de verdade, por exemplo quanto você faturou no mês. Assim você vê se as tarefas estão dando resultado.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="resultado-valor" className="block text-sm font-medium text-gray-700 mb-1">
-                Valor real {indicator.unit === 'currency' ? '(R$)' : indicator.unit === 'percent' ? '(%)' : ''}
+                Número de hoje {indicator.unit === 'currency' ? '(R$)' : indicator.unit === 'percent' ? '(%)' : ''}
               </label>
               <input
                 id="resultado-valor"
@@ -136,11 +136,11 @@ export const ResultsModal: React.FC<ResultsModalProps> = ({ indicator, onClose, 
 
         <div className="mt-6 grid grid-cols-2 gap-2 text-sm">
           <div className="p-3 rounded-lg bg-gray-50">
-            <div className="text-gray-500 text-xs">Valor inicial</div>
+            <div className="text-gray-500 text-xs">Ponto de partida</div>
             <div className="font-semibold text-gray-800">{formatValue(indicator.initialValue, indicator)}</div>
           </div>
-          <div className="p-3 rounded-lg bg-gray-50" title="Valor inicial + contribuição das ações concluídas">
-            <div className="text-gray-500 text-xs">Previsto pelas ações</div>
+          <div className="p-3 rounded-lg bg-gray-50" title="Ponto de partida + o que as tarefas feitas deveriam trazer">
+            <div className="text-gray-500 text-xs">Esperado pelas tarefas</div>
             <div className="font-semibold text-gray-800">
               {temAcoesConcluidas ? formatValue(indicator.plannedValue, indicator) : '—'}
             </div>
@@ -149,7 +149,7 @@ export const ResultsModal: React.FC<ResultsModalProps> = ({ indicator, onClose, 
 
         <h4 className="mt-6 mb-2 text-sm font-semibold text-gray-700">Histórico</h4>
         {indicator.measurements.length === 0 ? (
-          <p className="text-sm text-gray-500">Nenhum resultado registrado ainda.</p>
+          <p className="text-sm text-gray-500">Nenhum resultado anotado ainda.</p>
         ) : (
           <ul className="divide-y divide-gray-100 border border-gray-100 rounded-lg">
             {indicator.measurements.map((m, i) => (

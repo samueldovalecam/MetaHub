@@ -13,9 +13,9 @@ import { MoreVertical, PlusCircle, Calendar, Hash, Trash2, Edit2, AlignLeft, Use
 const STATUS_TEXTO: Record<PaceStatus, string> = {
   'sem-prazo': '',
   batida: 'Meta batida',
-  'no-ritmo': 'No ritmo',
-  abaixo: 'Abaixo do ritmo',
-  vencido: 'Prazo vencido',
+  'no-ritmo': 'Indo bem',
+  abaixo: 'Ficando para trás',
+  vencido: 'Prazo acabou',
 };
 
 const STATUS_ESTILO: Record<PaceStatus, string> = {
@@ -138,7 +138,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               </h3>
               {isUnderPlanned && (
                 <WarningTooltip title="Atenção">
-                  Faltam planejar {formatValue(missingPlanned)} em ações para a meta.
+                  Ainda faltam {formatValue(missingPlanned)} em tarefas para chegar na meta. Anote mais alguma coisa para fazer.
                 </WarningTooltip>
               )}
             </div>
@@ -152,7 +152,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           <div className="relative" ref={menuRef}>
             <button
               onClick={() => setShowMenu(!showMenu)}
-              aria-label="Opções do indicador"
+              aria-label="Opções do objetivo"
               className="text-gray-400 hover:bg-gray-100 p-1 rounded-full transition-colors"
             >
               <MoreVertical className="w-5 h-5" />
@@ -218,15 +218,15 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
         <div className="mt-2 flex items-center justify-between gap-2 text-xs">
           <span className="text-gray-500 truncate">
             {temResultado
-              ? `Resultado de ${parseDateOnly(ultimoResultado.measuredAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`
-              : 'Atual estimado pelas ações'}
+              ? `Anotado em ${parseDateOnly(ultimoResultado.measuredAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`
+              : 'Estimado pelas tarefas feitas'}
           </span>
           <button
             type="button"
             onClick={() => onRegisterResult(indicator.id)}
             className="shrink-0 inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-800"
           >
-            <LineChart className="w-3.5 h-3.5" /> Registrar resultado
+            <LineChart className="w-3.5 h-3.5" /> Anotar resultado
           </button>
         </div>
 
@@ -251,7 +251,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
         )}
         {realAbaixoDoPrevisto && (
           <p className="mt-1 text-xs text-amber-700">
-            As ações concluídas previam {formatValue(indicator.plannedValue)}, mas o resultado real está em {formatValue(indicator.currentValue)}.
+            As tarefas feitas deveriam trazer {formatValue(indicator.plannedValue)}, mas o número real está em {formatValue(indicator.currentValue)}.
           </p>
         )}
         {needsHelp(indicator) && (
@@ -260,7 +260,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
             onClick={() => setShowHelp(true)}
             className="mt-2 w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition-colors"
           >
-            <LifeBuoy className="w-3.5 h-3.5" /> Meta precisa de atenção: o que fazer?
+            <LifeBuoy className="w-3.5 h-3.5" /> Não está dando certo? Veja o que fazer
           </button>
         )}
         {pace.status === 'sem-prazo' && (
@@ -269,7 +269,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
             onClick={() => onEdit(indicator.id)}
             className="mt-2 text-xs text-gray-400 hover:text-blue-600 inline-flex items-center gap-1"
           >
-            <Flag className="w-3.5 h-3.5" /> Definir prazo da meta
+            <Flag className="w-3.5 h-3.5" /> Até quando? Definir prazo
           </button>
         )}
       </div>
@@ -283,7 +283,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                 type="text"
                 autoFocus
                 required
-                placeholder="Qual a ação?"
+                placeholder="O que vai ser feito?"
                 className="w-full text-sm font-medium text-gray-800 placeholder-gray-400 border-b border-gray-200 pb-1 focus:border-blue-500 focus:outline-none"
                 value={newActionTitle}
                 onChange={(e) => setNewActionTitle(e.target.value)}
@@ -306,7 +306,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               <input
                 type="text"
                 required
-                placeholder="Responsável"
+                placeholder="Quem faz?"
                 className="w-full text-xs text-gray-600 placeholder-gray-400 pl-5 focus:outline-none bg-transparent"
                 value={newActionResponsible}
                 onChange={(e) => setNewActionResponsible(e.target.value)}
@@ -320,7 +320,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                   type="number"
                   step="any"
                   required
-                  placeholder={indicator.unit === 'currency' ? 'R$ Valor' : 'Peso/Valor'}
+                  placeholder={indicator.unit === 'currency' ? 'Quanto deve trazer (R$)' : 'Quanto deve trazer'}
                   className="w-full text-xs bg-gray-50 rounded-md py-1.5 pl-6 pr-2 border border-gray-200 focus:ring-1 focus:ring-blue-500 outline-none"
                   value={contribution}
                   onChange={(e) => setContribution(e.target.value)}
@@ -360,7 +360,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
             className="flex items-center gap-2 text-gray-500 hover:text-blue-600 hover:bg-white hover:shadow-sm px-3 py-2 rounded-lg transition-all w-full text-left font-medium text-sm border border-transparent hover:border-gray-100"
           >
             <PlusCircle className="w-5 h-5 text-blue-500" strokeWidth={1.5} />
-            <span className="text-blue-600">Adicionar ação</span>
+            <span className="text-blue-600">Adicionar tarefa</span>
           </button>
         )}
       </div>
@@ -474,7 +474,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                     >
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
-                    <span className="font-medium">Concluída ({completedActions.length})</span>
+                    <span className="font-medium">Feitas ({completedActions.length})</span>
                   </button>
 
                   {showCompleted && (
@@ -504,9 +504,9 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
             <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
               <PlusCircle className="w-6 h-6 text-gray-300" />
             </div>
-            <h4 className="text-gray-900 font-medium text-sm mb-1">Planeje suas ações</h4>
+            <h4 className="text-gray-900 font-medium text-sm mb-1">O que você vai fazer?</h4>
             <p className="text-xs text-gray-500 leading-relaxed">
-              O que você precisa fazer para cobrir o gap de {formatValue(faltaParaMeta)}?
+              Anote as tarefas para chegar nos {formatValue(faltaParaMeta)} que faltam.
             </p>
           </div>
         )}

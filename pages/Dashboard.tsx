@@ -273,7 +273,7 @@ export const Dashboard = () => {
 
       if (error) {
         console.error('Error updating indicator:', error);
-        alert('Erro ao atualizar indicador');
+        alert('Erro ao atualizar o objetivo');
       } else {
         fetchIndicators();
         setShowIndicatorModal(false);
@@ -310,7 +310,7 @@ export const Dashboard = () => {
           setShowIndicatorModal(false);
           setShowUpgradeModal(true);
         } else {
-          alert('Erro ao criar indicador');
+          alert('Erro ao criar o objetivo');
         }
       } else {
         fetchIndicators();
@@ -320,11 +320,11 @@ export const Dashboard = () => {
   };
 
   const handleDeleteIndicator = async (id: string) => {
-    if (confirm('Tem certeza que deseja excluir este indicador?')) {
+    if (confirm('Tem certeza que deseja excluir este objetivo? As tarefas dele também serão apagadas.')) {
       const { error } = await supabase.from('indicators').delete().eq('id', id);
       if (error) {
         console.error('Error deleting indicator:', error);
-        alert('Erro ao excluir indicador');
+        alert('Erro ao excluir o objetivo');
       } else {
         const newIndicators = indicators.filter(i => i.id !== id);
         setIndicators(newIndicators);
@@ -361,7 +361,7 @@ export const Dashboard = () => {
 
     if (error) {
       console.error('Error adding action:', error);
-      alert('Erro ao adicionar ação');
+      alert('Erro ao adicionar a tarefa');
     } else {
       fetchIndicators();
     }
@@ -381,18 +381,18 @@ export const Dashboard = () => {
 
     if (error) {
       console.error('Error updating action:', error);
-      alert('Erro ao atualizar ação');
+      alert('Erro ao atualizar a tarefa');
     } else {
       fetchIndicators();
     }
   };
 
   const handleDeleteAction = async (indicatorId: string, actionId: string) => {
-    if (confirm('Tem certeza que deseja excluir esta ação?')) {
+    if (confirm('Tem certeza que deseja excluir esta tarefa?')) {
       const { error } = await supabase.from('actions').delete().eq('id', actionId);
       if (error) {
         console.error('Error deleting action:', error);
-        alert('Erro ao excluir ação');
+        alert('Erro ao excluir a tarefa');
       } else {
         fetchIndicators();
       }
@@ -439,7 +439,7 @@ export const Dashboard = () => {
 
     if (error) {
       console.error('Error adding subtask:', error);
-      alert('Erro ao adicionar sub-tarefa');
+      alert('Erro ao adicionar a etapa');
     } else {
       fetchIndicators();
     }
@@ -457,7 +457,7 @@ export const Dashboard = () => {
 
     if (error) {
       console.error('Error updating subtask:', error);
-      alert('Erro ao editar sub-tarefa');
+      alert('Erro ao editar a etapa');
     } else {
       fetchIndicators();
     }
@@ -467,7 +467,7 @@ export const Dashboard = () => {
     const { error } = await supabase.from('sub_tasks').delete().eq('id', subTaskId);
     if (error) {
       console.error('Error deleting subtask:', error);
-      alert('Erro ao excluir sub-tarefa');
+      alert('Erro ao excluir a etapa');
     } else {
       fetchIndicators();
     }
@@ -556,7 +556,7 @@ export const Dashboard = () => {
         user_id: session.user.id,
         value: entry.value,
         measured_at: hojeISO,
-        note: `Revisão do mês${aprendizados ? ` — ${aprendizados}` : ''}`,
+        note: `Conversa do mês${aprendizados ? ` — ${aprendizados}` : ''}`,
       });
       if (error) { console.error('Error saving review result:', error); return false; }
     }
@@ -698,7 +698,7 @@ export const Dashboard = () => {
               <Menu className="w-6 h-6" />
             </button>
             <h1 className="text-xl font-medium text-gray-700">
-              {currentView === 'account' ? 'Minha Conta' : 'Indicadores'}
+              {currentView === 'account' ? 'Minha Conta' : 'Meus objetivos'}
             </h1>
           </div>
 
@@ -708,11 +708,11 @@ export const Dashboard = () => {
                 type="button"
                 onClick={() => setShowReview(true)}
                 className="relative inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"
-                title={reviewDue ? 'Há indicadores sem resultado atualizado há mais de 30 dias' : 'Revise os resultados e planeje o próximo mês'}
+                title={reviewDue ? 'Tem objetivo sem resultado anotado há mais de 30 dias' : 'Veja como foi o mês e decida o que fazer agora'}
               >
                 <CalendarCheck className="w-4 h-4" />
-                <span className="hidden sm:inline">Revisão do mês</span>
-                <span className="sm:hidden">Revisão</span>
+                <span className="hidden sm:inline">Conversa do mês</span>
+                <span className="sm:hidden">Conversa</span>
                 {reviewDue && <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 ring-2 ring-white" />}
               </button>
             )}
@@ -723,7 +723,7 @@ export const Dashboard = () => {
         <main className="flex-1 overflow-hidden relative">
           {currentView === 'board' && !indicatorsLoaded ? (
             <div className="h-full flex items-center justify-center text-gray-500 gap-2">
-              <Loader2 className="w-5 h-5 animate-spin" /> Carregando seus indicadores…
+              <Loader2 className="w-5 h-5 animate-spin" /> Carregando seus objetivos…
             </div>
           ) : currentView === 'board' && indicators.length === 0 ? (
             <EmptyBoard onCreate={handleOpenCreateModal} />
@@ -755,7 +755,7 @@ export const Dashboard = () => {
                     className="flex items-center gap-2 text-gray-400 hover:text-blue-600 transition-colors px-4 py-2 rounded-full bg-gray-100 hover:bg-blue-50"
                   >
                     <span className="text-2xl font-light">+</span>
-                    <span className="font-medium">Novo Indicador</span>
+                    <span className="font-medium">Novo objetivo</span>
                   </button>
                 </div>
               </div>

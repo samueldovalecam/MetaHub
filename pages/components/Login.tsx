@@ -104,7 +104,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
         <div className="flex flex-col items-center mb-8">
           <img src="/logo.png" alt="Supgest" className="w-24 h-24 object-contain mb-2 hover:scale-105 transition-transform" />
           <h1 className="text-2xl font-bold text-gray-800 tracking-tight">Supgest</h1>
-          <p className="text-gray-500 text-sm mt-2">Gerencie seus indicadores e ações</p>
+          <p className="text-gray-500 text-sm mt-2">Seus objetivos e tarefas em um só lugar</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">

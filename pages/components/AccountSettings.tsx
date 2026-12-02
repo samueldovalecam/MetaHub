@@ -112,7 +112,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
           </div>
           <div className="flex-1">
             <h4 className="font-medium text-gray-800">Resumo semanal por e-mail</h4>
-            <p className="text-sm text-gray-500">Toda segunda: situação das metas, ações atrasadas e ações da semana.</p>
+            <p className="text-sm text-gray-500">Toda segunda: como estão seus objetivos, tarefas atrasadas e tarefas da semana.</p>
           </div>
           <button
             type="button"
@@ -161,11 +161,11 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
           <ul className="space-y-3">
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-green-500"><CheckCircle2 className="w-4 h-4" /></div>
-              <span>Criar até <strong>2 indicadores</strong></span>
+              <span>Até <strong>2 objetivos</strong></span>
             </li>
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-blue-500"><CheckCircle2 className="w-4 h-4" /></div>
-              <span>Ações, subtarefas e responsáveis sem limite</span>
+              <span>Tarefas sem limite</span>
             </li>
             <li className="flex items-start text-sm text-gray-400">
               <div className="mr-3 mt-0.5 text-red-400"><XCircle className="w-4 h-4" /></div>
@@ -187,7 +187,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
 
           {user.plan === 'free' && indicatorCount > 2 && (
             <div className="mt-4 p-3 bg-amber-50 text-amber-700 text-xs rounded-lg border border-amber-100">
-              Atenção: Você tem {indicatorCount} indicadores ativos. O limite deste plano é 2.
+              Atenção: Você tem {indicatorCount} objetivos. O limite deste plano é 2.
             </div>
           )}
         </div>
@@ -211,7 +211,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
 
           <div className="mb-4 mt-2">
             <h4 className="text-xl font-bold text-gray-800">Plano Pro</h4>
-            <p className="text-gray-500 text-sm mt-1">Para expandir seus controles</p>
+            <p className="text-gray-500 text-sm mt-1">Para cuidar do negócio inteiro</p>
           </div>
           <div className="text-3xl font-bold text-gray-900 mb-6">R$ 29<span className="text-sm font-normal text-gray-500">/mês</span></div>
           <p className="-mt-4 mb-6 text-xs text-gray-500">Preço único por empresa, sem cobrança por usuário.</p>
@@ -219,7 +219,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
           <ul className="space-y-3">
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-green-500"><CheckCircle2 className="w-4 h-4" /></div>
-              <span><strong>Indicadores ilimitados</strong></span>
+              <span><strong>Objetivos sem limite</strong></span>
             </li>
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-green-500"><CheckCircle2 className="w-4 h-4" /></div>

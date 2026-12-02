@@ -38,8 +38,8 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, onU
           <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 backdrop-blur-sm">
             <Lock className="w-6 h-6 text-white" />
           </div>
-          <h3 className="text-xl font-bold">Desbloqueie o Poder Total</h3>
-          <p className="text-blue-100 text-sm mt-1">Seu plano atual permite apenas 2 indicadores.</p>
+          <h3 className="text-xl font-bold">Quer cuidar de mais objetivos?</h3>
+          <p className="text-blue-100 text-sm mt-1">No plano Grátis você pode ter até 2 objetivos.</p>
         </div>
 
         <div className="p-6">
@@ -48,7 +48,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, onU
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-500" />
-                <span>Indicadores ilimitados</span>
+                <span>Objetivos sem limite</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-500" />
@@ -56,7 +56,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, onU
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-500" />
-                <span>Gestão completa de metas</span>
+                <span>Tudo do plano Grátis</span>
               </li>
             </ul>
           </div>
@@ -172,7 +172,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-blue-600" />
-            {initialData ? 'Editar Indicador' : 'Novo Indicador'}
+            {initialData ? 'Editar objetivo' : 'Novo objetivo'}
           </h3>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <X className="w-5 h-5" />
@@ -183,7 +183,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
           {!initialData && (
             <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
               <div className="flex items-center gap-2 text-sm font-medium text-blue-800 mb-2">
-                <Sparkles className="w-4 h-4" /> Começar com um modelo (opcional)
+                <Sparkles className="w-4 h-4" /> Usar uma ideia pronta (opcional)
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {TEMPLATE_SEGMENTS.map(s => (
@@ -207,7 +207,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
                       className={`text-left px-3 py-2 rounded-lg border text-sm transition-colors ${template?.id === t.id ? 'bg-white border-blue-500 ring-1 ring-blue-500' : 'bg-white border-gray-200 hover:border-blue-300'}`}
                     >
                       <span className="font-medium text-gray-800">{t.title}</span>
-                      <span className="block text-xs text-gray-500">{t.actions.length} ações sugeridas · {t.description}</span>
+                      <span className="block text-xs text-gray-500">{t.actions.length} tarefas sugeridas · {t.description}</span>
                     </button>
                   ))}
                 </div>
@@ -223,8 +223,8 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
                       className="mt-0.5"
                     />
                     <span>
-                      Criar as {template.actions.length} ações sugeridas, dividindo a distância até a meta entre elas
-                      (você ajusta responsável, valor e prazo depois).
+                      Criar as {template.actions.length} tarefas sugeridas, dividindo entre elas o que falta para a meta
+                      (depois você ajusta quem faz, quanto e até quando).
                     </span>
                   </label>
                 </div>
@@ -233,13 +233,13 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nome do Indicador</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">O que você quer alcançar?</label>
             <input
               required
               type="text"
               value={title}
               onChange={e => setTitle(e.target.value)}
-              placeholder="Ex: Faturamento Mensal"
+              placeholder="Ex.: Faturamento do mês"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
             />
           </div>
@@ -250,34 +250,34 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
               type="text"
               value={description}
               onChange={e => setDescription(e.target.value)}
-              placeholder="Breve detalhe sobre este indicador"
+              placeholder="Um detalhe, se quiser"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Medição</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Como você mede?</label>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setUnit('currency')}
                 className={`px-2 py-2 text-xs font-medium rounded-lg border transition-colors ${unit === 'currency' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}
               >
-                Moeda (R$)
+                Dinheiro (R$)
               </button>
               <button
                 type="button"
                 onClick={() => setUnit('percent')}
                 className={`px-2 py-2 text-xs font-medium rounded-lg border transition-colors ${unit === 'percent' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}
               >
-                Percentual (%)
+                Porcentagem (%)
               </button>
               <button
                 type="button"
                 onClick={() => setUnit('number')}
                 className={`px-2 py-2 text-xs font-medium rounded-lg border transition-colors ${unit === 'number' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}
               >
-                Número
+                Quantidade
               </button>
             </div>
           </div>
@@ -285,7 +285,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                {initialData ? 'Valor inicial' : 'Valor atual'}
+                {initialData ? 'Ponto de partida' : 'Quanto é hoje'}
               </label>
               <input
                 required
@@ -298,7 +298,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Meta Alvo</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Onde quer chegar (meta)</label>
               <input
                 required
                 type="number"
@@ -312,7 +312,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Prazo da meta (opcional)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Até quando? (opcional)</label>
             <input
               type="date"
               value={targetDate}
@@ -320,20 +320,20 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700"
             />
             <p className="mt-1 text-xs text-gray-500">
-              Com o prazo, o Supgest avisa se o indicador está no ritmo para bater a meta.
+              Com a data, o Supgest avisa se você está indo bem ou ficando para trás.
             </p>
           </div>
 
           {initialData && (
             <p className="text-xs text-gray-500 -mt-1">
-              O valor inicial é o ponto de partida. Para atualizar o valor de hoje, use "Registrar resultado" no cartão.
+              O ponto de partida é o número do começo. Para atualizar o número de hoje, use "Anotar resultado" no cartão.
             </p>
           )}
 
           {currentValue && targetValue && (
             <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-sm">
               <div className="flex justify-between text-gray-600">
-                <span>Gap (Diferença):</span>
+                <span>Falta:</span>
                 <span className="font-semibold text-gray-900">
                   {Number(Number(targetValue) - Number(currentValue)).toLocaleString('pt-BR', {
                     style: unit === 'currency' ? 'currency' : 'decimal',
@@ -350,7 +350,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
             type="submit"
             className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition-colors"
           >
-            {initialData ? 'Salvar Alterações' : 'Criar Indicador'}
+            {initialData ? 'Salvar alterações' : 'Criar objetivo'}
           </button>
         </form>
       </div>

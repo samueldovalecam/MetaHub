@@ -45,7 +45,7 @@ export const GoalHelpModal: React.FC<GoalHelpModalProps> = ({ indicator, onClose
         {itens.length === 0 ? (
           <div className="flex items-start gap-3 p-4 rounded-xl bg-green-50 text-green-800 text-sm">
             <CheckCircle2 className="w-5 h-5 shrink-0" />
-            <p>Nenhum problema encontrado. O plano cobre a meta e as ações estão em dia. Continue registrando o resultado real.</p>
+            <p>Está tudo certo: as tarefas anotadas são suficientes para chegar na meta e estão em dia. Continue anotando os resultados.</p>
           </div>
         ) : (
           <ol className="space-y-4">
@@ -74,14 +74,14 @@ export const GoalHelpModal: React.FC<GoalHelpModalProps> = ({ indicator, onClose
             onClick={() => { onClose(); onPlanAction(); }}
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
           >
-            <PlusCircle className="w-4 h-4" /> Planejar nova ação
+            <PlusCircle className="w-4 h-4" /> Anotar nova tarefa
           </button>
           <button
             type="button"
             onClick={() => { onClose(); onRegisterResult(); }}
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 font-medium"
           >
-            <LineChart className="w-4 h-4" /> Registrar resultado
+            <LineChart className="w-4 h-4" /> Anotar resultado
           </button>
         </div>
       </div>
