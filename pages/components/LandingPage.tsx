@@ -25,7 +25,7 @@ type Variante = {
 
 const VARIANTES: Record<string, Variante> = {
     geral: {
-        chamada: 'Para donos de pequenas e médias empresas que querem faturar mais',
+        chamada: 'Para donos de pequenas e médias empresas que querem crescer',
         exemploMeta: 'Por exemplo: passar de R$ 60 mil para R$ 100 mil de faturamento no mês.',
         exemploTarefas: 'Por exemplo: pedir indicação para quem já é cliente, retomar orçamentos parados, postar no Instagram. Quem faz e até quando.',
         tela: {
@@ -38,7 +38,7 @@ const VARIANTES: Record<string, Variante> = {
         },
     },
     servicos: {
-        chamada: 'Para clínicas, escritórios e prestadores de serviço que querem faturar mais',
+        chamada: 'Para clínicas, escritórios e prestadores de serviço que querem crescer',
         exemploMeta: 'Por exemplo: faturar R$ 80 mil no mês fechando 5 contratos novos.',
         exemploTarefas: 'Por exemplo: retomar orçamentos parados, pedir indicação para clientes satisfeitos, oferecer um serviço a mais para quem já é cliente. Quem faz e até quando.',
         tela: {
@@ -51,7 +51,7 @@ const VARIANTES: Record<string, Variante> = {
         },
     },
     comercio: {
-        chamada: 'Para lojas e comércio que querem faturar mais',
+        chamada: 'Para lojas e comércio que querem crescer',
         exemploMeta: 'Por exemplo: faturar R$ 60 mil no mês aumentando o valor de cada venda.',
         exemploTarefas: 'Por exemplo: montar kits e combos, oferecer um item a mais no caixa, chamar clientes antigos no WhatsApp. Quem faz e até quando.',
         tela: {
@@ -64,7 +64,7 @@ const VARIANTES: Record<string, Variante> = {
         },
     },
     alimentacao: {
-        chamada: 'Para restaurantes, padarias e lanchonetes que querem faturar mais',
+        chamada: 'Para restaurantes, padarias e lanchonetes que querem crescer',
         exemploMeta: 'Por exemplo: faturar R$ 50 mil no mês vendendo mais nos dias fracos.',
         exemploTarefas: 'Por exemplo: prato do dia com preço fechado, reforçar o delivery, cartão fidelidade. Quem faz e até quando.',
         tela: {
