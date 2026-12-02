@@ -118,7 +118,7 @@ export const LandingPage = () => {
             <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16 sm:pb-24 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center">
                 <div>
                     <p className="text-sm font-medium text-blue-700 mb-5">{v.chamada}</p>
-                    <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight">
+                    <h1 className="font-display text-[2.1rem] sm:text-5xl lg:text-[3.4rem] font-bold leading-[1.1] tracking-tight">
                         Quer faturar mais, mas não sabe por onde começar?
                     </h1>
                     <p className="mt-6 text-lg text-stone-600 leading-relaxed max-w-xl">
@@ -145,7 +145,7 @@ export const LandingPage = () => {
             {/* Como funciona */}
             <section id="como-funciona" className="bg-stone-50 border-y border-stone-200 scroll-mt-16">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-                    <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight max-w-xl">
+                    <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight max-w-xl">
                         Três passos. Não precisa entender de gestão.
                     </h2>
                     <ol className="mt-12 grid md:grid-cols-3 gap-10 md:gap-8">
@@ -162,7 +162,7 @@ export const LandingPage = () => {
 
             {/* O que faz por você: cada recurso mostrado como aparece no app */}
             <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-                <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight max-w-2xl">
+                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight max-w-2xl">
                     O que o Supgest faz por você
                 </h2>
                 <p className="mt-4 text-stone-600 max-w-xl">Sem planilha complicada e sem precisar pagar consultoria.</p>
@@ -222,7 +222,7 @@ export const LandingPage = () => {
             {/* Preços */}
             <section id="precos" className="bg-stone-50 border-y border-stone-200 scroll-mt-16">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-                    <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Quanto custa</h2>
+                    <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Quanto custa</h2>
                     <p className="mt-4 text-stone-600 max-w-xl">
                         Comece de graça. Um preço só para o seu negócio, não importa quantas pessoas usem.
                     </p>
@@ -250,7 +250,7 @@ export const LandingPage = () => {
 
             {/* Perguntas */}
             <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-                <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Perguntas frequentes</h2>
+                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Perguntas frequentes</h2>
                 <div className="mt-8 divide-y divide-stone-200 border-y border-stone-200">
                     <Pergunta p="Preciso entender de gestão para usar?" r="Não. Se você sabe fazer uma lista de tarefas, sabe usar o Supgest. Ele já traz ideias prontas para o seu tipo de negócio." />
                     <Pergunta p="Preciso de cartão de crédito para começar?" r="Não. O plano Grátis não pede cartão. Você só informa o cartão se quiser assinar o Pro." />
@@ -263,7 +263,7 @@ export const LandingPage = () => {
             <section className="bg-stone-900 text-white">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
                     <div className="max-w-xl">
-                        <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">
+                        <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
                             Faturar mais começa com um plano simples
                         </h2>
                         <p className="mt-4 text-stone-300">
@@ -359,7 +359,7 @@ const Selo = ({ cor, texto }: { cor: 'verde' | 'ambar'; texto: string }) => (
 
 const Passo = ({ numero, titulo, texto }: { numero: string; titulo: string; texto: string }) => (
     <li className="list-none">
-        <div className="font-display text-5xl font-semibold text-blue-600/80 leading-none">{numero}</div>
+        <div className="font-display text-5xl font-bold text-blue-600/80 leading-none">{numero}</div>
         <h3 className="mt-4 text-lg font-semibold">{titulo}</h3>
         <p className="mt-2 text-stone-600 leading-relaxed">{texto}</p>
     </li>
@@ -368,7 +368,7 @@ const Passo = ({ numero, titulo, texto }: { numero: string; titulo: string; text
 const Recurso = ({ titulo, texto, children, invertido = false }: { titulo: string; texto: string; children: React.ReactNode; invertido?: boolean }) => (
     <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-center">
         <div className={invertido ? 'md:order-2' : ''}>
-            <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">{titulo}</h3>
+            <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">{titulo}</h3>
             <p className="mt-3 text-stone-600 leading-relaxed max-w-md">{texto}</p>
         </div>
         <div className={`rounded-2xl bg-stone-100 p-6 sm:p-10 flex justify-center ${invertido ? 'md:order-1' : ''}`}>
@@ -392,7 +392,7 @@ const Plano = ({ nome, preco, descricao, itens, botao, onClick, destaque = false
             <h3 className="text-xl font-semibold">{nome}</h3>
             <span className="text-sm text-stone-500">{descricao}</span>
         </div>
-        <div className="mt-5 font-display text-4xl font-semibold">
+        <div className="mt-5 font-display text-4xl font-bold">
             {preco}<span className="font-sans text-base font-normal text-stone-500">/mês</span>
         </div>
         <ul className="mt-6 space-y-3 text-stone-700">

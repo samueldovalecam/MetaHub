@@ -14,7 +14,7 @@ export default {
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         // Títulos da página inicial
-        display: ['Fraunces', 'Georgia', 'serif'],
+        display: ['Montserrat', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
     },
   },
