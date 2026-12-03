@@ -2,13 +2,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Indicator } from '../types';
 import { ActionItemComponent } from './ActionItemComponent';
-import { parseDateOnly } from '../lib/dates';
-import { WarningTooltip } from './WarningTooltip';
+import { parseDateOnly, startOfToday } from '../lib/dates';
 import { formatIndicatorValue } from '../lib/format';
 import { getIndicatorPace, PaceStatus } from '../lib/indicatorStatus';
 import { needsHelp } from '../lib/diagnosis';
 import { GoalHelpModal } from './GoalHelpModal';
-import { MoreVertical, PlusCircle, Calendar, Hash, Trash2, Edit2, AlignLeft, User, LineChart, Flag, LifeBuoy } from 'lucide-react';
+import { MoreVertical, PlusCircle, Calendar, Hash, Trash2, Edit2, AlignLeft, User, LineChart, Flag, LifeBuoy, AlertCircle } from 'lucide-react';
+
+const COR_BARRA: Record<PaceStatus, string> = {
+  'sem-prazo': 'bg-blue-600',
+  batida: 'bg-green-500',
+  'no-ritmo': 'bg-blue-600',
+  abaixo: 'bg-amber-500',
+  vencido: 'bg-red-500',
+};
 
 const STATUS_TEXTO: Record<PaceStatus, string> = {
   'sem-prazo': '',
@@ -116,6 +123,22 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const missingPlanned = (diff - pendingContribution) * direcao;
   const isUnderPlanned = missingPlanned > 0;
 
+  const progressoPct = Math.round(Math.min(Math.max(pace.progress, 0), 1) * 100);
+  // Um aviso curto só, quando algo precisa de atenção (o detalhe fica em "Ver o que fazer").
+  const hojeMs = startOfToday().getTime();
+  const temAtrasada = indicator.actions.some(
+    a => !a.completed && a.deadline && parseDateOnly(a.deadline).getTime() < hojeMs
+  );
+  let avisoCurto: string | null = null;
+  if (needsHelp(indicator)) {
+    if (!hasActions) avisoCurto = 'Nenhuma tarefa anotada ainda';
+    else if (realAbaixoDoPrevisto) avisoCurto = 'Resultado abaixo do esperado';
+    else if (temAtrasada) avisoCurto = 'Tem tarefa atrasada';
+    else if (isUnderPlanned) avisoCurto = `Faltam ${formatValue(missingPlanned)} em tarefas`;
+    else if (pace.status === 'vencido') avisoCurto = 'O prazo acabou';
+    else avisoCurto = 'Abaixo do esperado para a data';
+  }
+
   return (
     <>
     <GoalHelpModal
@@ -136,11 +159,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               <h3 className="text-lg font-bold text-gray-900 leading-tight truncate" title={indicator.title}>
                 {indicator.title}
               </h3>
-              {isUnderPlanned && (
-                <WarningTooltip title="Atenção">
-                  Ainda faltam {formatValue(missingPlanned)} em tarefas para chegar na meta. Anote mais alguma coisa para fazer.
-                </WarningTooltip>
-              )}
             </div>
             {indicator.description && (
               <p className="text-sm text-gray-500 mt-1 line-clamp-2" title={indicator.description}>
@@ -192,84 +210,73 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           </div>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-3 gap-2 text-xs mt-3">
-          <div className="bg-gray-50 p-2 rounded-lg">
-            <div className="text-gray-500 mb-1">Atual</div>
-            <div className="font-semibold text-gray-800 truncate" title={formatValue(indicator.currentValue)}>
+        {/* Número principal: atual em destaque, meta e quanto falta numa linha */}
+        <div className="mt-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="text-2xl font-bold text-gray-900 truncate" title={`Atual: ${formatValue(indicator.currentValue)}`}>
               {formatValue(indicator.currentValue)}
             </div>
-          </div>
-          <div className="bg-gray-50 p-2 rounded-lg">
-            <div className="text-gray-500 mb-1">Meta</div>
-            <div className="font-semibold text-blue-700 truncate" title={formatValue(indicator.targetValue)}>
-              {formatValue(indicator.targetValue)}
+            <div className="text-sm text-gray-500 shrink-0">
+              meta <span className="font-semibold text-gray-800">{formatValue(indicator.targetValue)}</span>
             </div>
           </div>
-          <div className="bg-blue-50 p-2 rounded-lg border border-blue-100">
-            <div className="text-blue-600 mb-1">Falta</div>
-            <div className="font-bold text-blue-800 truncate" title={`Distância até a meta: ${formatValue(faltaParaMeta)}`}>
-              {formatValue(faltaParaMeta)}
-            </div>
+          <div className="mt-2 h-1.5 rounded-full bg-gray-100 overflow-hidden">
+            <div className={`h-full rounded-full ${COR_BARRA[pace.status]}`} style={{ width: `${progressoPct}%` }} />
+          </div>
+          <div className="mt-1.5 flex justify-between gap-2 text-xs text-gray-500">
+            <span>{faltaParaMeta > 0 ? `Faltam ${formatValue(faltaParaMeta)}` : 'Meta alcançada'}</span>
+            <span className="truncate">
+              {temResultado
+                ? `anotado em ${parseDateOnly(ultimoResultado.measuredAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`
+                : 'estimado pelas tarefas feitas'}
+            </span>
           </div>
         </div>
 
-        {/* Origem do "Atual" + registrar resultado */}
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-          <span className="text-gray-500 truncate">
-            {temResultado
-              ? `Anotado em ${parseDateOnly(ultimoResultado.measuredAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`
-              : 'Estimado pelas tarefas feitas'}
-          </span>
+        {/* Situação (prazo) + anotar resultado */}
+        <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+          {pace.status === 'sem-prazo' ? (
+            <button
+              type="button"
+              onClick={() => onEdit(indicator.id)}
+              className="inline-flex items-center gap-1 text-gray-500 hover:text-blue-600 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              <Flag className="w-3.5 h-3.5" /> Definir prazo
+            </button>
+          ) : (
+            <span
+              className={`inline-flex items-center gap-1.5 font-medium px-2 py-1 rounded-md min-w-0 ${STATUS_ESTILO[pace.status]}`}
+              title={pace.status === 'abaixo' && pace.expectedNow !== undefined ? `Pelo prazo, já deveria estar em ${formatValue(pace.expectedNow)}` : undefined}
+            >
+              <Flag className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">
+                {STATUS_TEXTO[pace.status]}
+                {indicator.targetDate && pace.status !== 'batida' && pace.status !== 'vencido' &&
+                  ` · ${pace.daysLeft === 0 ? 'vence hoje' : `${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`}`}
+              </span>
+            </span>
+          )}
           <button
             type="button"
             onClick={() => onRegisterResult(indicator.id)}
-            className="shrink-0 inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-800"
+            className="shrink-0 inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-800 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             <LineChart className="w-3.5 h-3.5" /> Anotar resultado
           </button>
         </div>
 
-        {/* Prazo e ritmo */}
-        {pace.status !== 'sem-prazo' && (
-          <div className={`mt-2 flex items-center gap-2 text-xs px-2.5 py-1.5 rounded-lg ${STATUS_ESTILO[pace.status]}`}>
-            <Flag className="w-3.5 h-3.5 shrink-0" />
-            <span className="font-semibold">{STATUS_TEXTO[pace.status]}</span>
-            {indicator.targetDate && pace.status !== 'batida' && (
-              <span className="truncate">
-                · {pace.status === 'vencido'
-                  ? `venceu em ${parseDateOnly(indicator.targetDate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}`
-                  : `${pace.daysLeft === 0 ? 'vence hoje' : `${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'} restantes`}`}
-              </span>
-            )}
-          </div>
-        )}
-        {pace.status === 'abaixo' && pace.expectedNow !== undefined && (
-          <p className="mt-1 text-xs text-amber-700">
-            Pelo prazo, já deveria estar em {formatValue(pace.expectedNow)}.
-          </p>
-        )}
-        {realAbaixoDoPrevisto && (
-          <p className="mt-1 text-xs text-amber-700">
-            As tarefas feitas deveriam trazer {formatValue(indicator.plannedValue)}, mas o número real está em {formatValue(indicator.currentValue)}.
-          </p>
-        )}
-        {needsHelp(indicator) && (
+        {/* Um único aviso quando algo precisa de atenção; o detalhe fica na janela de ajuda */}
+        {avisoCurto && (
           <button
             type="button"
             onClick={() => setShowHelp(true)}
-            className="mt-2 w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition-colors"
+            className="mt-3 w-full flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900 hover:bg-amber-50 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
-            <LifeBuoy className="w-3.5 h-3.5" /> Não está dando certo? Veja o que fazer
-          </button>
-        )}
-        {pace.status === 'sem-prazo' && (
-          <button
-            type="button"
-            onClick={() => onEdit(indicator.id)}
-            className="mt-2 text-xs text-gray-400 hover:text-blue-600 inline-flex items-center gap-1"
-          >
-            <Flag className="w-3.5 h-3.5" /> Até quando? Definir prazo
+            <span className="flex items-center gap-1.5 min-w-0">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{avisoCurto}</span>
+            </span>
+            <span className="font-semibold shrink-0">Ver o que fazer</span>
           </button>
         )}
       </div>
