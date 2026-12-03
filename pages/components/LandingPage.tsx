@@ -203,7 +203,7 @@ export const LandingPage = () => {
                             <ul className="mt-3 space-y-1.5 text-stone-600 list-disc pl-5">
                                 <li>A tarefa foi bem feita?</li>
                                 <li>Os clientes responderam? Talvez seja a oferta ou o preço.</li>
-                                <li>Repita o que trouxe resultado e troque o que não trouxe.</li>
+                                <li>O que deu certo, faça de novo. O que não trouxe cliente, troque por outra ideia.</li>
                             </ul>
                         </div>
                     </Recurso>

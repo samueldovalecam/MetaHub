@@ -74,7 +74,7 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
         'A tarefa foi bem feita? (ex.: a promoção chegou nas pessoas certas?)',
         'Os clientes responderam? Se não, talvez seja a oferta, o preço ou o lugar onde você divulgou.',
         'O quanto cada tarefa ia trazer era realista? Ajuste nas próximas.',
-        'Repita o que trouxe resultado e troque o que não trouxe.',
+        'O que deu certo, faça de novo. O que não trouxe cliente, troque por outra ideia.',
       ],
     });
   }
