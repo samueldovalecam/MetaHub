@@ -17,14 +17,6 @@ const COR_BARRA: Record<PaceStatus, string> = {
   vencido: 'bg-red-500',
 };
 
-const STATUS_TEXTO: Record<PaceStatus, string> = {
-  'sem-prazo': '',
-  batida: 'Meta batida',
-  'no-ritmo': 'Indo bem',
-  abaixo: 'Ficando para trás',
-  vencido: 'Prazo acabou',
-};
-
 const STATUS_ESTILO: Record<PaceStatus, string> = {
   'sem-prazo': '',
   batida: 'bg-green-50 text-green-700',
@@ -123,7 +115,24 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const missingPlanned = (diff - pendingContribution) * direcao;
   const isUnderPlanned = missingPlanned > 0;
 
-  const progressoPct = Math.round(Math.min(Math.max(pace.progress, 0), 1) * 100);
+  const dataPrazo = indicator.targetDate
+    ? parseDateOnly(indicator.targetDate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
+    : '';
+  // Frase que explica a situação comparando com o ritmo necessário para bater a meta no prazo.
+  let fraseRitmo: string | null = null;
+  if (pace.status === 'abaixo') {
+    fraseRitmo = pace.expectedNow !== undefined
+      ? `Atrasado: para bater a meta no prazo, hoje já deveria estar em ${formatValue(pace.expectedNow)}`
+      : 'Atrasado em relação ao prazo';
+  } else if (pace.status === 'no-ritmo') {
+    fraseRitmo = 'No ritmo certo para bater a meta no prazo';
+  } else if (pace.status === 'vencido') {
+    fraseRitmo = 'O prazo acabou e a meta não foi alcançada';
+  } else if (pace.status === 'batida') {
+    fraseRitmo = 'Meta batida!';
+  }
+
+  const progressoPct =Math.round(Math.min(Math.max(pace.progress, 0), 1) * 100);
   // Um aviso curto só, quando algo precisa de atenção (o detalhe fica em "Ver o que fazer").
   const hojeMs = startOfToday().getTime();
   const temAtrasada = indicator.actions.some(
@@ -135,8 +144,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     else if (realAbaixoDoPrevisto) avisoCurto = 'Resultado abaixo do esperado';
     else if (temAtrasada) avisoCurto = 'Tem tarefa atrasada';
     else if (isUnderPlanned) avisoCurto = `Faltam ${formatValue(missingPlanned)} em tarefas`;
-    else if (pace.status === 'vencido') avisoCurto = 'O prazo acabou';
-    else avisoCurto = 'Abaixo do esperado para a data';
+    // Atraso só pelo prazo já aparece na frase do ritmo, logo acima.
   }
 
   const renderAcao = (action: Indicator['actions'][number]) => (
@@ -279,18 +287,37 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               >
                 <Flag className="w-3 h-3" /> Definir prazo
               </button>
-            ) : (
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${STATUS_ESTILO[pace.status]}`}
-                title={pace.status === 'abaixo' && pace.expectedNow !== undefined ? `Pelo prazo, já deveria estar em ${formatValue(pace.expectedNow)}` : undefined}
+            ) : indicator.targetDate ? (
+              <button
+                type="button"
+                onClick={() => onEdit(indicator.id)}
+                className="inline-flex items-center gap-1 rounded hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                title="Mudar o prazo"
               >
                 <Flag className="w-3 h-3 shrink-0" />
-                {STATUS_TEXTO[pace.status]}
-                {indicator.targetDate && pace.status !== 'batida' && pace.status !== 'vencido' &&
-                  ` · ${pace.daysLeft === 0 ? 'vence hoje' : `${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`}`}
-              </span>
-            )}
+                {pace.status === 'vencido'
+                  ? `prazo acabou em ${dataPrazo}`
+                  : `prazo ${dataPrazo} (${pace.daysLeft === 0 ? 'hoje' : `faltam ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`})`}
+              </button>
+            ) : null}
           </div>
+
+          {/* Comparação com o ritmo: onde deveria estar hoje para chegar na meta no prazo */}
+          {fraseRitmo && (
+            (pace.status === 'abaixo' || pace.status === 'vencido') && !avisoCurto ? (
+              <button
+                type="button"
+                onClick={() => setShowHelp(true)}
+                className={`mt-1.5 text-left rounded-md px-2 py-1 text-xs hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${STATUS_ESTILO[pace.status]}`}
+              >
+                {fraseRitmo}. <span className="font-semibold underline underline-offset-2">Ver o que fazer</span>
+              </button>
+            ) : (
+              <p className={`mt-1.5 rounded-md px-2 py-1 text-xs ${STATUS_ESTILO[pace.status]}`}>
+                {fraseRitmo}
+              </p>
+            )
+          )}
         </div>
 
         {/* Um único aviso curto; o detalhe fica na janela de ajuda */}
