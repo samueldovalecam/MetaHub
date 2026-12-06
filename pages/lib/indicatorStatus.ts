@@ -10,6 +10,7 @@ export interface IndicatorPace {
   progress: number; // 0..1 (pode passar de 1)
   prazo?: string; // data usada como prazo (YYYY-MM-DD)
   prazoPelasTarefas?: boolean; // true quando não há prazo definido e vale a última tarefa
+  ritmoPeloPlano?: boolean; // true quando o esperado de hoje vem das tarefas com data já passada
 }
 
 // Prazo do objetivo: o definido pelo usuário ou, se não houver, a data da última tarefa.
@@ -42,6 +43,19 @@ export const getIndicatorPace = (indicator: Indicator): IndicatorPace => {
 
   if (hoje > fim) return { status: 'vencido', daysLeft, progress, ...extra };
 
+  // Pelo plano: a meta é a soma do que cada tarefa traz. Até hoje, o número já
+  // deveria ter subido o que as tarefas com data já passada prometiam.
+  const comData = indicator.actions.filter(a => a.deadline);
+  if (comData.length > 0) {
+    const vencidas = comData.filter(a => parseDateOnly(a.deadline!).getTime() < hoje);
+    const expectedNow = initialValue + vencidas.reduce((s, a) => s + a.contribution, 0);
+    const direcao = total >= 0 ? 1 : -1;
+    // Pequena tolerância (2% da meta) para arredondamentos.
+    const abaixo = (expectedNow - currentValue) * direcao > Math.abs(total) * 0.02;
+    return { status: abaixo ? 'abaixo' : 'no-ritmo', daysLeft, expectedNow, progress, ritmoPeloPlano: true, ...extra };
+  }
+
+  // Sem tarefas com data: ritmo linear entre o início e o prazo.
   const duracao = fim - inicio;
   const tempoPassado = duracao <= 0 ? 1 : Math.min(Math.max((hoje - inicio) / duracao, 0), 1);
   const expectedNow = initialValue + total * tempoPassado;

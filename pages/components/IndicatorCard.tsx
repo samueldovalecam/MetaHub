@@ -118,16 +118,30 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const dataPrazo = pace.prazo
     ? parseDateOnly(pace.prazo).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
     : '';
-  // Frase que explica a situação comparando com o ritmo necessário para bater a meta no prazo.
+  // Frase que explica a situação. A meta é consequência das tarefas: se as tarefas
+  // até hoje foram feitas e o número não veio, o que cada uma traz foi calculado a mais.
+  const hojeDia = startOfToday().getTime();
+  const tarefasVencidas = indicator.actions.filter(a => a.deadline && parseDateOnly(a.deadline).getTime() < hojeDia);
+  const vencidasPendentes = tarefasVencidas.filter(a => !a.completed).length;
+  const todasFeitas = hasActions && indicator.actions.every(a => a.completed);
   let fraseRitmo: string | null = null;
   if (pace.status === 'abaixo') {
-    fraseRitmo = pace.expectedNow !== undefined
-      ? `Atrasado: para bater a meta no prazo, hoje já deveria estar em ${formatValue(pace.expectedNow)}`
-      : 'Atrasado em relação ao prazo';
+    const esperado = pace.expectedNow !== undefined ? formatValue(pace.expectedNow) : '';
+    if (!pace.ritmoPeloPlano) {
+      fraseRitmo = `Atrasado: para bater a meta no prazo, hoje já deveria estar em ${esperado}`;
+    } else if (vencidasPendentes > 0) {
+      fraseRitmo = `Abaixo do plano: com as tarefas até hoje, deveria estar em ${esperado}. Falta fazer ${vencidasPendentes === 1 ? '1 tarefa atrasada' : `${vencidasPendentes} tarefas atrasadas`}`;
+    } else {
+      fraseRitmo = `As tarefas até hoje foram feitas, mas deveria estar em ${esperado}. Talvez o quanto cada tarefa traz tenha sido calculado a mais`;
+    }
   } else if (pace.status === 'no-ritmo') {
-    fraseRitmo = 'No ritmo certo para bater a meta no prazo';
+    fraseRitmo = pace.ritmoPeloPlano
+      ? 'Dentro do plano: as tarefas até hoje trouxeram o esperado'
+      : 'No ritmo certo para bater a meta no prazo';
   } else if (pace.status === 'vencido') {
-    fraseRitmo = 'O prazo acabou e a meta não foi alcançada';
+    fraseRitmo = todasFeitas
+      ? 'Todas as tarefas foram feitas, mas a meta não veio: o quanto cada tarefa trazia foi calculado a mais'
+      : 'O prazo acabou com tarefas por fazer e a meta não foi alcançada';
   } else if (pace.status === 'batida') {
     fraseRitmo = 'Meta batida!';
   }
@@ -151,6 +165,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     a => !a.completed && a.deadline && a.deadline > indicator.targetDate!
   );
   if (!avisoCurto && tarefaDepoisDoPrazo) avisoCurto = 'Tem tarefa que termina depois do prazo';
+  // Atrasado ou prazo vencido: a frase do ritmo já explica e leva para "Ver o que fazer".
+  if (pace.status === 'abaixo' || pace.status === 'vencido') avisoCurto = null;
 
   const renderAcao = (action: Indicator['actions'][number]) => (
     <ActionItemComponent

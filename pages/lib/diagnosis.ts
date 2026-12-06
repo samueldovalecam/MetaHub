@@ -96,7 +96,7 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
       titulo: pace.status === 'vencido' ? 'O prazo acabou antes de chegar na meta' : 'Está ficando para trás',
       explicacao:
         pace.expectedNow !== undefined
-          ? `Pelo prazo, já deveria estar em ${fmt(pace.expectedNow)}.`
+          ? `Até hoje, já deveria estar em ${fmt(pace.expectedNow)}.`
           : 'A meta não foi atingida no prazo.',
       passos: [
         'Veja quais tarefas mais trouxeram resultado e faça mais delas.',
