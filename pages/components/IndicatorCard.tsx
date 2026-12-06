@@ -128,20 +128,20 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   if (pace.status === 'abaixo') {
     const esperado = pace.expectedNow !== undefined ? formatValue(pace.expectedNow) : '';
     if (!pace.ritmoPeloPlano) {
-      fraseRitmo = `Atrasado: para bater a meta no prazo, hoje já deveria estar em ${esperado}`;
+      fraseRitmo = `Era para estar em ${esperado} hoje, para chegar na meta no prazo.`;
     } else if (vencidasPendentes > 0) {
-      fraseRitmo = `Abaixo do plano: com as tarefas até hoje, deveria estar em ${esperado}. Falta fazer ${vencidasPendentes === 1 ? '1 tarefa atrasada' : `${vencidasPendentes} tarefas atrasadas`}`;
+      fraseRitmo = `Era para estar em ${esperado} hoje. Falta fazer ${vencidasPendentes === 1 ? '1 tarefa atrasada' : `${vencidasPendentes} tarefas atrasadas`}.`;
     } else {
-      fraseRitmo = `As tarefas até hoje foram feitas, mas deveria estar em ${esperado}. Talvez o quanto cada tarefa traz tenha sido calculado a mais`;
+      fraseRitmo = `Era para estar em ${esperado} hoje. As tarefas foram feitas, mas trouxeram menos que o previsto.`;
     }
   } else if (pace.status === 'no-ritmo') {
     fraseRitmo = pace.ritmoPeloPlano
-      ? 'Dentro do plano: as tarefas até hoje trouxeram o esperado'
-      : 'No ritmo certo para bater a meta no prazo';
+      ? 'Dentro do plano: as tarefas planejadas trazem o resultado esperado'
+      : 'No ritmo para chegar na meta até o prazo';
   } else if (pace.status === 'vencido') {
     fraseRitmo = todasFeitas
-      ? 'Todas as tarefas foram feitas, mas a meta não veio: o quanto cada tarefa trazia foi calculado a mais'
-      : 'O prazo acabou com tarefas por fazer e a meta não foi alcançada';
+      ? 'O prazo acabou. As tarefas foram feitas, mas trouxeram menos que o previsto.'
+      : 'O prazo acabou e ainda tem tarefa por fazer.';
   } else if (pace.status === 'batida') {
     fraseRitmo = 'Meta batida!';
   }
@@ -154,10 +154,10 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   );
   let avisoCurto: string | null = null;
   if (needsHelp(indicator)) {
-    if (!hasActions) avisoCurto = 'Nenhuma tarefa anotada ainda';
-    else if (realAbaixoDoPrevisto) avisoCurto = 'Resultado abaixo do esperado';
+    if (!hasActions) avisoCurto = 'Nenhuma tarefa anotada';
+    else if (realAbaixoDoPrevisto) avisoCurto = 'As tarefas trouxeram menos que o previsto';
     else if (temAtrasada) avisoCurto = 'Tem tarefa atrasada';
-    else if (isUnderPlanned) avisoCurto = `Faltam ${formatValue(missingPlanned)} em tarefas`;
+    else if (isUnderPlanned) avisoCurto = `As tarefas não bastam: faltam ${formatValue(missingPlanned)}`;
     // Atraso só pelo prazo já aparece na frase do ritmo, logo acima.
   }
   // Prazo definido à mão, mas alguma tarefa pendente termina depois dele.
@@ -317,8 +317,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               >
                 <Flag className="w-3 h-3 shrink-0" />
                 {pace.status === 'vencido'
-                  ? `prazo acabou em ${dataPrazo}`
-                  : `prazo ${pace.prazoPelasTarefas ? 'pela última tarefa: ' : ''}${dataPrazo} (${pace.daysLeft === 0 ? 'hoje' : `faltam ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`})`}
+                  ? `Prazo acabou em ${dataPrazo}`
+                  : `Prazo: ${dataPrazo}${pace.prazoPelasTarefas ? ' (última tarefa)' : ''} · ${pace.daysLeft === 0 ? 'é hoje' : `daqui a ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`}`}
               </button>
             ) : null}
           </div>
@@ -331,7 +331,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                 onClick={() => setShowHelp(true)}
                 className={`mt-1.5 text-left rounded-md px-2 py-1 text-xs hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${STATUS_ESTILO[pace.status]}`}
               >
-                {fraseRitmo}. <span className="font-semibold underline underline-offset-2">Ver o que fazer</span>
+                {fraseRitmo} <span className="font-semibold underline underline-offset-2">Ver o que fazer</span>
               </button>
             ) : (
               <p className={`mt-1.5 rounded-md px-2 py-1 text-xs ${STATUS_ESTILO[pace.status]}`}>
@@ -445,7 +445,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
             <div className="px-4 py-10 text-center">
               <p className="text-sm text-gray-700 font-medium">Nenhuma tarefa ainda</p>
               <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                Anote o que vai ser feito para chegar nos {formatValue(faltaParaMeta)} que faltam.
+                Anote o que vai fazer para chegar na meta.
               </p>
             </div>
           )

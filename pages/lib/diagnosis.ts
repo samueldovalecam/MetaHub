@@ -5,6 +5,8 @@ import { formatIndicatorValue } from './format';
 
 // Diagnóstico simples de "por que a meta não está batendo", com o que fazer
 // em cada caso. É o método do consultor transformado em perguntas e passos.
+// Textos curtos e com palavras do dia a dia: quem lê pode não ter costume
+// com gestão nem com textos longos.
 
 export type DiagnosisKind = 'sem-acoes' | 'plano-curto' | 'acoes-atrasadas' | 'real-abaixo' | 'sem-resultado' | 'ritmo';
 
@@ -30,23 +32,23 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
   if (ind.actions.length === 0) {
     itens.push({
       kind: 'sem-acoes',
-      titulo: 'Ainda não tem nenhuma tarefa anotada',
-      explicacao: 'Meta sem tarefa é só um desejo. O primeiro passo é decidir o que vai ser feito.',
+      titulo: 'Nenhuma tarefa anotada',
+      explicacao: 'Sem tarefas, a meta não sai do papel.',
       passos: [
-        'Liste 3 coisas que, se feitas, mais movem este número.',
-        'Para cada uma, defina quem faz e até quando.',
-        'Pense em quanto cada uma deve trazer.',
+        'Anote 3 coisas que podem ajudar a chegar na meta.',
+        'Diga quem faz cada uma e até quando.',
+        'Diga quanto cada uma deve trazer.',
       ],
     });
   } else if (faltaPlanejar > 0) {
     itens.push({
       kind: 'plano-curto',
-      titulo: `O que você anotou não é suficiente: faltam ${fmt(faltaPlanejar)}`,
-      explicacao: 'Mesmo fazendo todas as tarefas que faltam, a meta não seria alcançada.',
+      titulo: `As tarefas não bastam: faltam ${fmt(faltaPlanejar)}`,
+      explicacao: 'Mesmo fazendo todas, não chega na meta.',
       passos: [
-        'Anote mais uma tarefa que cubra a diferença.',
-        'Ou faça mais do que já está funcionando (mais dias de promoção, mais clientes avisados).',
-        'Se a meta for irreal para o prazo, ajuste a meta ou o prazo. Melhor uma meta difícil e possível.',
+        'Anote mais uma tarefa para cobrir o que falta.',
+        'Ou repita o que já deu certo.',
+        'Se a meta estiver alta demais para o prazo, mude a meta ou o prazo.',
       ],
     });
   }
@@ -55,11 +57,11 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
     itens.push({
       kind: 'acoes-atrasadas',
       titulo: `${atrasadas.length} ${atrasadas.length === 1 ? 'tarefa atrasada' : 'tarefas atrasadas'}`,
-      explicacao: `Atrasadas: ${atrasadas.slice(0, 3).map(a => a.title).join(', ')}${atrasadas.length > 3 ? '…' : ''}.`,
+      explicacao: `${atrasadas.slice(0, 3).map(a => a.title).join(', ')}${atrasadas.length > 3 ? '…' : ''}.`,
       passos: [
-        'Converse com quem ficou de fazer: o que está travando?',
-        'Divida a tarefa em etapas menores, com prazo de poucos dias.',
-        'Se a tarefa não faz mais sentido, apague e anote outra no lugar.',
+        'Pergunte a quem faz: o que está travando?',
+        'Divida em partes menores, com prazo curto.',
+        'Se não faz mais sentido, apague e anote outra.',
       ],
     });
   }
@@ -68,12 +70,12 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
   if (temResultado && concluidas.length > 0 && (ind.plannedValue - ind.currentValue) * direcao > 0) {
     itens.push({
       kind: 'real-abaixo',
-      titulo: 'As tarefas foram feitas, mas o resultado não veio',
-      explicacao: `As tarefas feitas deveriam trazer ${fmt(ind.plannedValue)}, mas o número real está em ${fmt(ind.currentValue)}.`,
+      titulo: 'As tarefas trouxeram menos que o previsto',
+      explicacao: `Era para estar em ${fmt(ind.plannedValue)}, mas está em ${fmt(ind.currentValue)}.`,
       passos: [
-        'A tarefa foi bem feita? (ex.: a promoção chegou nas pessoas certas?)',
-        'Os clientes responderam? Se não, talvez seja a oferta, o preço ou o lugar onde você divulgou.',
-        'O quanto cada tarefa ia trazer era realista? Ajuste nas próximas.',
+        'A tarefa foi bem feita? (ex.: a promoção chegou nos clientes certos?)',
+        'Os clientes não responderam? Mude a oferta, o preço ou onde divulga.',
+        'Nas próximas tarefas, coloque um valor mais pé no chão.',
         'O que deu certo, faça de novo. O que não deu resultados, troque por outra ideia.',
       ],
     });
@@ -84,24 +86,24 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
   if (semResultadoRecente) {
     itens.push({
       kind: 'sem-resultado',
-      titulo: ultimo ? 'Resultado antigo' : 'Nenhum resultado anotado',
-      explicacao: 'Sem o número de verdade, não dá para saber se está funcionando.',
-      passos: ['Anote o número de hoje em "Anotar resultado".', 'Combine um dia fixo do mês para atualizar.'],
+      titulo: ultimo ? 'Resultado desatualizado' : 'Nenhum resultado anotado',
+      explicacao: 'Sem o número real, não dá para saber se está funcionando.',
+      passos: ['Toque em "Anotar resultado" e coloque o número de hoje.', 'Escolha um dia do mês para sempre atualizar.'],
     });
   }
 
   if ((pace.status === 'abaixo' || pace.status === 'vencido') && itens.length === 0) {
     itens.push({
       kind: 'ritmo',
-      titulo: pace.status === 'vencido' ? 'O prazo acabou antes de chegar na meta' : 'Está ficando para trás',
+      titulo: pace.status === 'vencido' ? 'O prazo acabou e a meta não veio' : 'Abaixo do esperado para hoje',
       explicacao:
-        pace.expectedNow !== undefined
-          ? `Até hoje, já deveria estar em ${fmt(pace.expectedNow)}.`
-          : 'A meta não foi atingida no prazo.',
+        pace.status !== 'vencido' && pace.expectedNow !== undefined
+          ? `Era para estar em ${fmt(pace.expectedNow)} hoje.`
+          : 'A meta não foi alcançada no prazo.',
       passos: [
-        'Veja quais tarefas mais trouxeram resultado e faça mais delas.',
-        'Anote uma tarefa nova para recuperar a diferença.',
-        'Se precisar, defina um novo prazo possível e anote o que aprendeu.',
+        'Faça mais das tarefas que deram mais resultado.',
+        'Anote uma tarefa nova para recuperar.',
+        'Se precisar, marque um novo prazo possível.',
       ],
     });
   }

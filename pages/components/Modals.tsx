@@ -320,7 +320,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700"
             />
             <p className="mt-1 text-xs text-gray-500">
-              Se deixar em branco, vale a data da última tarefa. Com o prazo, o Supgest avisa se você está no ritmo para bater a meta.
+              Se deixar em branco, vale a data da última tarefa.
             </p>
           </div>
 
