@@ -115,8 +115,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const missingPlanned = (diff - pendingContribution) * direcao;
   const isUnderPlanned = missingPlanned > 0;
 
-  const dataPrazo = indicator.targetDate
-    ? parseDateOnly(indicator.targetDate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
+  const dataPrazo = pace.prazo
+    ? parseDateOnly(pace.prazo).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
     : '';
   // Frase que explica a situação comparando com o ritmo necessário para bater a meta no prazo.
   let fraseRitmo: string | null = null;
@@ -146,6 +146,11 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     else if (isUnderPlanned) avisoCurto = `Faltam ${formatValue(missingPlanned)} em tarefas`;
     // Atraso só pelo prazo já aparece na frase do ritmo, logo acima.
   }
+  // Prazo definido à mão, mas alguma tarefa pendente termina depois dele.
+  const tarefaDepoisDoPrazo = !!indicator.targetDate && indicator.actions.some(
+    a => !a.completed && a.deadline && a.deadline > indicator.targetDate!
+  );
+  if (!avisoCurto && tarefaDepoisDoPrazo) avisoCurto = 'Tem tarefa que termina depois do prazo';
 
   const renderAcao = (action: Indicator['actions'][number]) => (
     <ActionItemComponent
@@ -287,17 +292,17 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               >
                 <Flag className="w-3 h-3" /> Definir prazo
               </button>
-            ) : indicator.targetDate ? (
+            ) : pace.prazo ? (
               <button
                 type="button"
                 onClick={() => onEdit(indicator.id)}
                 className="inline-flex items-center gap-1 rounded hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                title="Mudar o prazo"
+                title={pace.prazoPelasTarefas ? 'Sem prazo definido: vale a data da última tarefa. Clique para definir outro.' : 'Mudar o prazo'}
               >
                 <Flag className="w-3 h-3 shrink-0" />
                 {pace.status === 'vencido'
                   ? `prazo acabou em ${dataPrazo}`
-                  : `prazo ${dataPrazo} (${pace.daysLeft === 0 ? 'hoje' : `faltam ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`})`}
+                  : `prazo ${pace.prazoPelasTarefas ? 'pela última tarefa: ' : ''}${dataPrazo} (${pace.daysLeft === 0 ? 'hoje' : `faltam ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`})`}
               </button>
             ) : null}
           </div>
