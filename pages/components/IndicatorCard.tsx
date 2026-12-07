@@ -136,7 +136,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     if (!pace.ritmoPeloPlano) {
       fraseRitmo = `Era para estar em ${esperado} hoje, para chegar na meta no prazo.`;
     } else if (vencidasPendentes > 0) {
-      fraseRitmo = `Era para estar em ${esperado} hoje. Falta fazer ${vencidasPendentes === 1 ? '1 tarefa atrasada' : `${vencidasPendentes} tarefas atrasadas`}.`;
+      fraseRitmo = `Era para estar em ${esperado} hoje.`; // a tarefa atrasada aparece logo abaixo, no próximo passo
     } else {
       fraseRitmo = `Era para estar em ${esperado} hoje. As tarefas foram feitas, mas trouxeram menos que o previsto.`;
     }
