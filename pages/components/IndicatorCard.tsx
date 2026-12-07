@@ -79,7 +79,9 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
 
   // Abre o formulário de tarefa com o nome de quem usa já preenchido (pode trocar).
   const abrirNovaTarefa = () => {
-    if (!newActionResponsible.trim()) setNewActionResponsible(userName);
+    // Sem nome na conta, usa quem fez a última tarefa deste objetivo.
+    const ultimoNome = [...indicator.actions].reverse().find(a => a.responsible?.trim())?.responsible || '';
+    if (!newActionResponsible.trim()) setNewActionResponsible(userName.trim() || ultimoNome);
     setIsAdding(true);
   };
 
