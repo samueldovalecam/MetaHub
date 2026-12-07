@@ -745,6 +745,7 @@ export const Dashboard = () => {
                     onDeleteAction={handleDeleteAction}
                     onDeleteSubTask={handleDeleteSubTask}
                     onRegisterResult={setResultsIndicatorId}
+                    userName={user.name}
                   />
                 ))}
 

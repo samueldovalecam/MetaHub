@@ -5,9 +5,8 @@ import { ActionItemComponent } from './ActionItemComponent';
 import { parseDateOnly, startOfToday } from '../lib/dates';
 import { formatIndicatorValue } from '../lib/format';
 import { getIndicatorPace, PaceStatus } from '../lib/indicatorStatus';
-import { needsHelp } from '../lib/diagnosis';
 import { GoalHelpModal } from './GoalHelpModal';
-import { MoreVertical, CirclePlus, ChevronRight, Calendar, Hash, Trash2, Edit2, AlignLeft, User, LineChart, Flag, LifeBuoy, AlertCircle } from 'lucide-react';
+import { MoreVertical, CirclePlus, ChevronRight, Calendar, Hash, Trash2, Edit2, AlignLeft, User, LineChart, Flag, LifeBuoy } from 'lucide-react';
 
 const COR_BARRA: Record<PaceStatus, string> = {
   'sem-prazo': 'bg-blue-600',
@@ -38,6 +37,7 @@ interface IndicatorCardProps {
   onDeleteAction: (indicatorId: string, actionId: string) => void;
   onDeleteSubTask: (indicatorId: string, actionId: string, subTaskId: string) => void;
   onRegisterResult: (indicatorId: string) => void;
+  userName?: string; // nome de quem usa: já vem preenchido em "Quem faz?"
 }
 
 export const IndicatorCard: React.FC<IndicatorCardProps> = ({
@@ -52,7 +52,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   onEdit,
   onDeleteAction,
   onDeleteSubTask,
-  onRegisterResult
+  onRegisterResult,
+  userName = ''
 }) => {
   const [isAdding, setIsAdding] = useState(false);
   const [newActionTitle, setNewActionTitle] = useState('');
@@ -76,13 +77,19 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Abre o formulário de tarefa com o nome de quem usa já preenchido (pode trocar).
+  const abrirNovaTarefa = () => {
+    if (!newActionResponsible.trim()) setNewActionResponsible(userName);
+    setIsAdding(true);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (newActionTitle.trim() && newActionResponsible.trim() && contribution && deadline) {
       onAddAction(indicator.id, newActionTitle, newActionResponsible, Number(contribution), deadline, newActionDesc || undefined);
       setNewActionTitle('');
       setNewActionDesc('');
-      setNewActionResponsible('');
+      setNewActionResponsible(userName);
       setContribution('');
       setDeadline('');
       setIsAdding(false);
@@ -94,7 +101,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const diff = indicator.targetValue - indicator.currentValue;
   // +1 para metas de aumentar (faturamento), -1 para metas de reduzir (custos).
   const direcao = indicator.targetValue >= indicator.initialValue ? 1 : -1;
-  const faltaParaMeta = Math.max(diff * direcao, 0);
   const pace = getIndicatorPace(indicator);
   const temResultado = indicator.measurements.length > 0;
   const ultimoResultado = indicator.measurements[0];
@@ -146,27 +152,52 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     fraseRitmo = 'Meta batida!';
   }
 
-  const progressoPct =Math.round(Math.min(Math.max(pace.progress, 0), 1) * 100);
-  // Um aviso curto só, quando algo precisa de atenção (o detalhe fica em "Ver o que fazer").
+  // Número grande = resultado real (o último anotado). Sem nada anotado, é o
+  // ponto de partida; o que as tarefas feitas preveem aparece pequeno ao lado.
+  const numeroReal = temResultado ? indicator.currentValue : indicator.initialValue;
+  const faltaReal = Math.max((indicator.targetValue - numeroReal) * direcao, 0);
+  const progressoReal = indicator.targetValue === indicator.initialValue
+    ? 1
+    : (numeroReal - indicator.initialValue) / (indicator.targetValue - indicator.initialValue);
+  const progressoPctReal = Math.round(Math.min(Math.max(progressoReal, 0), 1) * 100);
+  const mostrarPrevisto = indicator.plannedValue !== numeroReal && temAcoesConcluidas;
+
+  // Próximo passo: um único botão que diz o que fazer agora, conforme a situação.
   const hojeMs = startOfToday().getTime();
-  const temAtrasada = indicator.actions.some(
-    a => !a.completed && a.deadline && parseDateOnly(a.deadline).getTime() < hojeMs
-  );
-  let avisoCurto: string | null = null;
-  if (needsHelp(indicator)) {
-    if (!hasActions) avisoCurto = 'Nenhuma tarefa anotada';
-    else if (realAbaixoDoPrevisto) avisoCurto = 'As tarefas trouxeram menos que o previsto';
-    else if (temAtrasada) avisoCurto = 'Tem tarefa atrasada';
-    else if (isUnderPlanned) avisoCurto = `As tarefas não bastam: faltam ${formatValue(missingPlanned)}`;
-    // Atraso só pelo prazo já aparece na frase do ritmo, logo acima.
-  }
-  // Prazo definido à mão, mas alguma tarefa pendente termina depois dele.
+  const atrasada = indicator.actions
+    .filter(a => !a.completed && a.deadline && parseDateOnly(a.deadline).getTime() < hojeMs)
+    .sort((a, b) => (a.deadline! < b.deadline! ? -1 : 1))[0];
+  const diasSemResultado = temResultado
+    ? Math.floor((hojeMs - parseDateOnly(ultimoResultado.measuredAt).getTime()) / 86400000)
+    : null;
   const tarefaDepoisDoPrazo = !!indicator.targetDate && indicator.actions.some(
     a => !a.completed && a.deadline && a.deadline > indicator.targetDate!
   );
-  if (!avisoCurto && tarefaDepoisDoPrazo) avisoCurto = 'Tem tarefa que termina depois do prazo';
-  // Atrasado ou prazo vencido: a frase do ritmo já explica e leva para "Ver o que fazer".
-  if (pace.status === 'abaixo' || pace.status === 'vencido') avisoCurto = null;
+  const encurtar = (s: string) => (s.length > 28 ? `${s.slice(0, 26).trim()}…` : s);
+  let proximo: { motivo?: string; label: string; onClick: () => void } | null = null;
+  if (pace.status === 'batida') {
+    proximo = null;
+  } else if (!hasActions) {
+    proximo = { motivo: 'O que você vai fazer para chegar na meta?', label: 'Anotar o que vou fazer', onClick: abrirNovaTarefa };
+  } else if (atrasada) {
+    proximo = {
+      motivo: `"${encurtar(atrasada.title)}" era para ${parseDateOnly(atrasada.deadline!).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')}. Já fez?`,
+      label: 'Sim, marcar como feita',
+      onClick: () => onToggleAction(indicator.id, atrasada.id),
+    };
+  } else if (realAbaixoDoPrevisto) {
+    proximo = { motivo: 'As tarefas trouxeram menos que o previsto.', label: 'Ver o que mudar', onClick: () => setShowHelp(true) };
+  } else if (isUnderPlanned) {
+    proximo = { motivo: `As tarefas não bastam: faltam ${formatValue(missingPlanned)}.`, label: 'Anotar mais uma tarefa', onClick: abrirNovaTarefa };
+  } else if (temAcoesConcluidas && (diasSemResultado === null || diasSemResultado >= 7)) {
+    proximo = {
+      motivo: diasSemResultado === null ? 'Você ainda não anotou o resultado.' : `Faz ${diasSemResultado} dias que não anota o resultado.`,
+      label: 'Anotar o resultado de hoje',
+      onClick: () => onRegisterResult(indicator.id),
+    };
+  } else if (tarefaDepoisDoPrazo) {
+    proximo = { motivo: 'Tem tarefa que termina depois do prazo.', label: 'Mudar o prazo', onClick: () => onEdit(indicator.id) };
+  }
 
   const renderAcao = (action: Indicator['actions'][number]) => (
     <ActionItemComponent
@@ -215,7 +246,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     <GoalHelpModal
       indicator={showHelp ? indicator : null}
       onClose={() => setShowHelp(false)}
-      onPlanAction={() => setIsAdding(true)}
+      onPlanAction={abrirNovaTarefa}
       onRegisterResult={() => onRegisterResult(indicator.id)}
     />
     <div
@@ -276,29 +307,25 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           </div>
         </div>
 
-        {/* Progresso numa linha só */}
+        {/* 1. Onde estou? Número real, meta e barra */}
         <div className="mt-3">
-          <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="text-gray-900 truncate">
-              <span className="text-xl font-semibold" title="Resultado atual">{formatValue(indicator.currentValue)}</span>
-              <span className="text-gray-500"> de {formatValue(indicator.targetValue)}</span>
+          <div className="text-sm text-gray-900 truncate">
+            <span className="text-xl font-semibold" title={temResultado ? `Anotado em ${parseDateOnly(ultimoResultado.measuredAt).toLocaleDateString('pt-BR')}` : 'Ainda sem resultado anotado'}>
+              {formatValue(numeroReal)}
             </span>
-            <button
-              type="button"
-              onClick={() => onRegisterResult(indicator.id)}
-              className="shrink-0 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-full px-2 py-1 -mr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              title={temResultado
-                ? `Último resultado anotado em ${parseDateOnly(ultimoResultado.measuredAt).toLocaleDateString('pt-BR')}`
-                : 'Ainda sem resultado anotado: o número é estimado pelas tarefas feitas'}
-            >
-              Anotar resultado
-            </button>
+            <span className="text-gray-500"> de {formatValue(indicator.targetValue)}</span>
           </div>
           <div className="mt-2 h-1 rounded-full bg-gray-100 overflow-hidden">
-            <div className={`h-full rounded-full ${COR_BARRA[pace.status]}`} style={{ width: `${progressoPct}%` }} />
+            <div className={`h-full rounded-full ${COR_BARRA[pace.status]}`} style={{ width: `${progressoPctReal}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
-            <span>{faltaParaMeta > 0 ? `Faltam ${formatValue(faltaParaMeta)}` : 'Meta alcançada'}</span>
+            <span>{faltaReal > 0 ? `Faltam ${formatValue(faltaReal)}` : 'Meta alcançada'}</span>
+            {mostrarPrevisto && (
+              <>
+                <span aria-hidden>·</span>
+                <span title="O que as tarefas feitas deveriam ter trazido">previsto {formatValue(indicator.plannedValue)}</span>
+              </>
+            )}
             <span aria-hidden>·</span>
             {pace.status === 'sem-prazo' ? (
               <button
@@ -323,77 +350,79 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
             ) : null}
           </div>
 
-          {/* Comparação com o ritmo: onde deveria estar hoje para chegar na meta no prazo */}
+          {/* 2. Estou bem? Uma frase só, na cor da situação */}
           {fraseRitmo && (
-            (pace.status === 'abaixo' || pace.status === 'vencido') && !avisoCurto ? (
-              <button
-                type="button"
-                onClick={() => setShowHelp(true)}
-                className={`mt-1.5 text-left rounded-md px-2 py-1 text-xs hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${STATUS_ESTILO[pace.status]}`}
-              >
-                {fraseRitmo} <span className="font-semibold underline underline-offset-2">Ver o que fazer</span>
-              </button>
-            ) : (
-              <p className={`mt-1.5 rounded-md px-2 py-1 text-xs ${STATUS_ESTILO[pace.status]}`}>
-                {fraseRitmo}
-              </p>
-            )
+            <p className={`mt-2 rounded-md px-2 py-1 text-xs ${STATUS_ESTILO[pace.status]}`}>
+              {fraseRitmo}
+              {(pace.status === 'abaixo' || pace.status === 'vencido') && (
+                <>
+                  {' '}
+                  <button type="button" onClick={() => setShowHelp(true)} className="font-semibold underline underline-offset-2">
+                    Ver o que fazer
+                  </button>
+                </>
+              )}
+            </p>
           )}
         </div>
 
-        {/* Um único aviso curto; o detalhe fica na janela de ajuda */}
-        {avisoCurto && (
-          <button
-            type="button"
-            onClick={() => setShowHelp(true)}
-            className="mt-2 -mx-2 w-[calc(100%+1rem)] flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-amber-800 hover:bg-amber-50 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-          >
-            <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
-            <span className="truncate flex-1">{avisoCurto}</span>
-            <span className="font-medium shrink-0 underline-offset-2 hover:underline">Ver o que fazer</span>
-          </button>
+        {/* 3. O que faço agora? Um único botão de próximo passo */}
+        {proximo && (
+          <div className="mt-3">
+            {proximo.motivo && <p className="text-xs text-gray-600 mb-1.5">{proximo.motivo}</p>}
+            <button
+              type="button"
+              onClick={proximo.onClick}
+              className="w-full rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500"
+            >
+              {proximo.label}
+            </button>
+          </div>
         )}
       </div>
 
       {/* Adicionar tarefa */}
       <div className="px-2">
         {isAdding ? (
-          <form onSubmit={handleSubmit} className="mx-1 my-1 rounded-lg border border-gray-200 p-3 space-y-2.5 shadow-sm">
+          <form onSubmit={handleSubmit} className="mx-1 my-1 rounded-lg border border-gray-200 p-3 space-y-3 shadow-sm">
             <input
               type="text"
               autoFocus
               required
-              placeholder="O que vai ser feito?"
+              placeholder="O que vai fazer?"
               className="w-full text-sm font-medium text-gray-900 placeholder-gray-400 focus:outline-none"
               value={newActionTitle}
               onChange={(e) => setNewActionTitle(e.target.value)}
             />
-            <label className="flex items-center gap-2">
-              <AlignLeft className="w-4 h-4 text-gray-400 shrink-0" />
-              <input type="text" placeholder="Detalhes (opcional)" className="w-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none" value={newActionDesc} onChange={(e) => setNewActionDesc(e.target.value)} />
-            </label>
-            <label className="flex items-center gap-2">
-              <User className="w-4 h-4 text-gray-400 shrink-0" />
-              <input type="text" required placeholder="Quem faz?" className="w-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none" value={newActionResponsible} onChange={(e) => setNewActionResponsible(e.target.value)} />
-            </label>
-            <div className="flex gap-3">
-              <label className="flex items-center gap-2 flex-1 min-w-0">
+            <div>
+              <label className="flex items-center gap-2">
                 <Hash className="w-4 h-4 text-gray-400 shrink-0" />
                 <input
                   type="number"
                   step="any"
                   required
-                  placeholder={indicator.unit === 'currency' ? 'Quanto traz (R$)' : 'Quanto traz'}
+                  placeholder={indicator.unit === 'currency' ? 'Quanto deve trazer? (R$)' : 'Quanto deve trazer?'}
                   className="w-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none"
                   value={contribution}
                   onChange={(e) => setContribution(e.target.value)}
                 />
               </label>
-              <label className="flex items-center gap-2 flex-1 min-w-0">
-                <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
-                <input type="date" required className="w-full text-sm text-gray-600 focus:outline-none" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-              </label>
+              <p className="pl-6 mt-0.5 text-[11px] text-gray-400">Não sabe? Coloque um valor pequeno. Depois você vê se acertou.</p>
             </div>
+            <label className="flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
+              <span className="text-sm text-gray-400 shrink-0">Até quando?</span>
+              <input type="date" required className="w-full text-sm text-gray-700 focus:outline-none" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+            </label>
+            <label className="flex items-center gap-2">
+              <User className="w-4 h-4 text-gray-400 shrink-0" />
+              <span className="text-sm text-gray-400 shrink-0">Quem faz?</span>
+              <input type="text" required placeholder="Nome" className="w-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none" value={newActionResponsible} onChange={(e) => setNewActionResponsible(e.target.value)} />
+            </label>
+            <label className="flex items-center gap-2">
+              <AlignLeft className="w-4 h-4 text-gray-400 shrink-0" />
+              <input type="text" placeholder="Detalhes (opcional)" className="w-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none" value={newActionDesc} onChange={(e) => setNewActionDesc(e.target.value)} />
+            </label>
             <div className="flex justify-end gap-1 pt-1">
               <button type="button" onClick={() => setIsAdding(false)} className="text-sm text-gray-600 px-3 py-1.5 rounded-full hover:bg-gray-100">
                 Cancelar
@@ -405,7 +434,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           </form>
         ) : (
           <button
-            onClick={() => setIsAdding(true)}
+            onClick={abrirNovaTarefa}
             className="flex items-center gap-3 w-full px-2 py-2.5 rounded-lg text-left text-sm font-medium text-blue-600 hover:bg-blue-50/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             <CirclePlus className="w-5 h-5" strokeWidth={1.75} />
