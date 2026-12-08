@@ -3,6 +3,7 @@ import { X, CalendarCheck, Loader2, CheckCircle2, ChevronRight } from 'lucide-re
 import { Indicator } from '../types';
 import { getIndicatorPace } from '../lib/indicatorStatus';
 import { formatIndicatorValue } from '../lib/format';
+import { DateChip } from './DatePicker';
 
 export interface ReviewEntry {
   worked: string;
@@ -156,11 +157,15 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, on
               <div className="grid gap-2">
                 <input type="text" aria-label="Próxima tarefa" value={actionTitle} onChange={e => setActionTitle(e.target.value)} placeholder="O que vai ser feito" className={inputClass} />
                 {actionTitle.trim() !== '' && (
-                  <div className="grid grid-cols-3 gap-2">
+                  <>
+                  <div className="grid grid-cols-2 gap-2">
                     <input type="text" aria-label="Responsável" value={actionResponsible} onChange={e => setActionResponsible(e.target.value)} placeholder="Quem faz?" className={inputClass} />
                     <input type="number" step="any" aria-label="Valor esperado" value={actionContribution} onChange={e => setActionContribution(e.target.value)} placeholder="Quanto traz?" className={inputClass} />
-                    <input type="date" aria-label="Prazo" value={actionDeadline} onChange={e => setActionDeadline(e.target.value)} className={`${inputClass} text-gray-700`} />
                   </div>
+                  <div>
+                    <DateChip value={actionDeadline} onChange={setActionDeadline} />
+                  </div>
+                  </>
                 )}
               </div>
             </div>

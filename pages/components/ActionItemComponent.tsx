@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { ActionItem, IndicatorUnit } from '../types';
 import { parseDateOnly, startOfToday } from '../lib/dates';
 import { TaskForm } from './TaskForm';
+import { DateChip } from './DatePicker';
 import { Check, Calendar, Plus, Trash2, X } from 'lucide-react';
 
 interface ActionItemProps {
@@ -243,9 +244,9 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
               return (
                 <form key={st.id} onSubmit={handleSaveEditSubTask} className="rounded-lg border border-gray-200 bg-white p-2 space-y-2 shadow-sm">
                   <input type="text" autoFocus required placeholder="Nome da etapa" className="w-full text-sm focus:outline-none" value={editSubTaskTitle} onChange={(e) => setEditSubTaskTitle(e.target.value)} />
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2">
                     <input type="text" required placeholder="Quem faz?" className="flex-1 min-w-0 text-xs text-gray-600 focus:outline-none" value={editSubTaskResponsible} onChange={(e) => setEditSubTaskResponsible(e.target.value)} />
-                    <input type="date" className="text-xs text-gray-600 focus:outline-none" value={editSubTaskDate} onChange={(e) => setEditSubTaskDate(e.target.value)} />
+                    <DateChip pequeno value={editSubTaskDate} onChange={setEditSubTaskDate} />
                   </div>
                   <div className="flex items-center">
                     <button type="button" onClick={() => { onDeleteSubTask(action.id, st.id); setEditingSubTaskId(null); }} className="p-1 rounded-full text-gray-500 hover:bg-red-50 hover:text-red-600" aria-label="Excluir etapa" title="Excluir etapa">
@@ -289,9 +290,9 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
           {isAddingSubTask && (
             <form onSubmit={handleAddSubTask} className="rounded-lg border border-gray-200 bg-white p-2 space-y-2 shadow-sm">
               <input type="text" autoFocus required placeholder="Nova etapa" className="w-full text-sm focus:outline-none" value={newSubTaskTitle} onChange={(e) => setNewSubTaskTitle(e.target.value)} />
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
                 <input type="text" required placeholder="Quem faz?" className="flex-1 min-w-0 text-xs text-gray-600 focus:outline-none" value={newSubTaskResponsible} onChange={(e) => setNewSubTaskResponsible(e.target.value)} />
-                <input type="date" className="text-xs text-gray-600 focus:outline-none" value={newSubTaskDate} onChange={(e) => setNewSubTaskDate(e.target.value)} />
+                <DateChip pequeno value={newSubTaskDate} onChange={setNewSubTaskDate} />
               </div>
               <div className="flex justify-end gap-1">
                 <button type="button" onClick={() => setIsAddingSubTask(false)} className="text-xs text-gray-600 px-2.5 py-1 rounded-full hover:bg-gray-100 inline-flex items-center gap-1">

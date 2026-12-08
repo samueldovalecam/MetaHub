@@ -1,8 +1,7 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { AlignLeft, Calendar, User } from 'lucide-react';
+import React, { useState } from 'react';
+import { AlignLeft, User } from 'lucide-react';
 import { IndicatorUnit } from '../types';
-import { parseDateOnly } from '../lib/dates';
-import { DatePicker } from './DatePicker';
+import { DateChip } from './DatePicker';
 
 // Formulário de tarefa no estilo Google Tarefas: título ao lado da bolinha,
 // "Detalhes" embaixo e o resto em botõezinhos (prazo, quanto traz, quem faz).
@@ -33,7 +32,6 @@ const chip = (vazio: boolean, erro: boolean) =>
 
 export const TaskForm: React.FC<TaskFormProps> = ({ values, onChange, onSubmit, onCancel, unit, submitLabel, extraActions }) => {
   const [tentou, setTentou] = useState(false);
-  const dataRef = useRef<HTMLButtonElement>(null);
   const set = (k: keyof TaskFormValues) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...values, [k]: e.target.value });
 
   const falta = {
@@ -50,12 +48,6 @@ export const TaskForm: React.FC<TaskFormProps> = ({ values, onChange, onSubmit, 
     if (valido) onSubmit();
   };
 
-  const [calendarioAberto, setCalendarioAberto] = useState(false);
-  const fecharCalendario = useCallback(() => setCalendarioAberto(false), []);
-
-  const dataTexto = values.deadline
-    ? parseDateOnly(values.deadline).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')
-    : 'Até quando?';
   const largura = (texto: string, min: number) => `${Math.max(texto.length, min) + 1}ch`;
 
   return (
@@ -88,25 +80,11 @@ export const TaskForm: React.FC<TaskFormProps> = ({ values, onChange, onSubmit, 
 
       {/* Botõezinhos: prazo, quanto traz, quem faz */}
       <div className="flex flex-wrap gap-2 pl-8 mt-2.5">
-        <button
-          ref={dataRef}
-          type="button"
-          onClick={() => setCalendarioAberto(a => !a)}
-          className={`${chip(!values.deadline, tentou && falta.deadline)} ${calendarioAberto ? 'bg-blue-50 border-blue-300' : ''}`}
-          aria-label={values.deadline ? `Até quando: ${dataTexto}` : 'Até quando?'}
-          aria-expanded={calendarioAberto}
-        >
-          <Calendar className="w-4 h-4 shrink-0" />
-          {dataTexto}
-        </button>
-        {calendarioAberto && (
-          <DatePicker
-            anchor={dataRef.current}
-            value={values.deadline}
-            onChange={(d) => onChange({ ...values, deadline: d })}
-            onClose={fecharCalendario}
-          />
-        )}
+        <DateChip
+          value={values.deadline}
+          onChange={(d) => onChange({ ...values, deadline: d })}
+          className={tentou && falta.deadline ? 'border-red-400 text-red-600' : undefined}
+        />
 
         <label className={chip(values.contribution === '', tentou && falta.contribution)} title="Quanto esta tarefa deve trazer? Não sabe? Coloque um valor pequeno.">
           {unit === 'currency' && <span className="shrink-0">R$</span>}

@@ -1,6 +1,6 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { parseDateOnly, startOfToday } from '../lib/dates';
 
 // Calendário em janelinha, no estilo do Google Tarefas: mês no topo com setas,
@@ -143,5 +143,44 @@ export const DatePicker: React.FC<DatePickerProps> = ({ anchor, value, onChange,
       )}
     </div>,
     document.body
+  );
+};
+
+// Botão redondo com a data (ou "Até quando?") que abre o calendário acima.
+interface DateChipProps {
+  value: string;
+  onChange: (value: string) => void;
+  pequeno?: boolean;
+  className?: string; // cor/borda (ex.: vermelho quando falta preencher)
+}
+
+export const formatarDataChip = (value: string) =>
+  parseDateOnly(value).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+
+export const DateChip: React.FC<DateChipProps> = ({ value, onChange, pequeno, className }) => {
+  const [aberto, setAberto] = useState(false);
+  const ref = useRef<HTMLButtonElement>(null);
+  const fechar = useCallback(() => setAberto(false), []);
+  const texto = value ? formatarDataChip(value) : 'Até quando?';
+  const base = pequeno
+    ? 'inline-flex items-center gap-1 h-6 px-2 rounded-full border text-xs'
+    : 'inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-sm';
+  const cor = className ?? (value ? 'border-gray-300 text-gray-800 hover:bg-gray-50' : 'border-gray-300 text-gray-500 hover:bg-gray-50');
+
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        onClick={() => setAberto(a => !a)}
+        className={`${base} ${cor} transition-colors ${aberto ? '!bg-blue-50 !border-blue-300' : ''}`}
+        aria-label={value ? `Até quando: ${texto}` : 'Até quando?'}
+        aria-expanded={aberto}
+      >
+        <Calendar className={pequeno ? 'w-3.5 h-3.5 shrink-0' : 'w-4 h-4 shrink-0'} />
+        {texto}
+      </button>
+      {aberto && <DatePicker anchor={ref.current} value={value} onChange={onChange} onClose={fechar} />}
+    </>
   );
 };
