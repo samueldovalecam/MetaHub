@@ -139,7 +139,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     if (!pace.ritmoPeloPlano) {
       fraseRitmo = `Era para estar em ${esperado} hoje, para chegar na meta no prazo.`;
     } else if (vencidasPendentes > 0) {
-      fraseRitmo = `Era para estar em ${esperado} hoje.`; // a tarefa atrasada aparece logo abaixo, no próximo passo
+      fraseRitmo = vencidasPendentes === 1 ? 'Tem 1 tarefa atrasada.' : `Tem ${vencidasPendentes} tarefas atrasadas.`;
     } else {
       fraseRitmo = `As tarefas feitas deveriam ter trazido ${formatValue(indicator.plannedValue)}, mas está em ${formatValue(numeroRealFrase)}.`;
     }
@@ -178,18 +178,14 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const tarefaDepoisDoPrazo = !!indicator.targetDate && indicator.actions.some(
     a => !a.completed && a.deadline && a.deadline > indicator.targetDate!
   );
-  const encurtar = (s: string) => (s.length > 28 ? `${s.slice(0, 26).trim()}…` : s);
   let proximo: { motivo?: string; label: string; onClick: () => void } | null = null;
   if (pace.status === 'batida') {
     proximo = null;
   } else if (!hasActions) {
     proximo = { motivo: 'O que você vai fazer para chegar na meta?', label: 'Anotar o que vou fazer', onClick: abrirNovaTarefa };
   } else if (atrasada) {
-    proximo = {
-      motivo: `"${encurtar(atrasada.title)}" era para ${parseDateOnly(atrasada.deadline!).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')}. Já fez?`,
-      label: 'Sim, marcar como feita',
-      onClick: () => onToggleAction(indicator.id, atrasada.id),
-    };
+    // A tarefa atrasada já aparece em vermelho na lista; sem botão extra.
+    proximo = null;
   } else if (realAbaixoDoPrevisto) {
     // A frase de situação logo acima já explica; aqui fica só o botão.
     proximo = { label: 'Ver o que mudar', onClick: () => setShowHelp(true) };
