@@ -85,8 +85,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({ anchor, value, onChange,
       style={{ width: LARGURA, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
     >
       <div className="flex items-center justify-between px-1 mb-2">
-        <span className="text-sm font-medium text-gray-800 capitalize">
-          {MESES[mes.getMonth()]} de {mes.getFullYear()}
+        <span className="text-sm font-medium text-gray-800">
+          <span className="capitalize">{MESES[mes.getMonth()]}</span> de {mes.getFullYear()}
         </span>
         <div className="flex">
           <button type="button" onClick={() => mudarMes(-1)} aria-label="Mês anterior" className="p-1.5 rounded-full text-gray-600 hover:bg-gray-100">
@@ -119,6 +119,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({ anchor, value, onChange,
                   ? 'bg-[#0B57D0] text-white font-medium'
                   : ehHoje
                   ? 'text-[#0B57D0] font-semibold ring-1 ring-[#0B57D0] hover:bg-blue-50'
+                  : dia < hoje
+                  ? 'text-gray-400 hover:bg-gray-100'
                   : 'text-gray-800 hover:bg-gray-100'
               }`}
             >
