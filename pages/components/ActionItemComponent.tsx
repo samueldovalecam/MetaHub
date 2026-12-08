@@ -217,7 +217,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
             <span className={`text-sm leading-snug line-clamp-3 ${action.completed ? 'line-through text-gray-400' : 'text-gray-900'}`}>
               {action.title}
             </span>
-            <span className={`text-xs font-medium whitespace-nowrap mt-0.5 ${action.completed ? 'text-gray-400' : 'text-[#0B57D0]'}`}>
+            <span className={`text-xs font-semibold whitespace-nowrap mt-0.5 ${action.completed ? 'text-gray-400' : 'text-gray-800'}`}>
               {formatValue(action.contribution)}
             </span>
           </div>
