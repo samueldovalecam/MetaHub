@@ -132,6 +132,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const tarefasVencidas = indicator.actions.filter(a => a.deadline && parseDateOnly(a.deadline).getTime() < hojeDia);
   const vencidasPendentes = tarefasVencidas.filter(a => !a.completed).length;
   const todasFeitas = hasActions && indicator.actions.every(a => a.completed);
+  const numeroRealFrase = indicator.currentValue;
   let fraseRitmo: string | null = null;
   if (pace.status === 'abaixo') {
     const esperado = pace.expectedNow !== undefined ? formatValue(pace.expectedNow) : '';
@@ -140,7 +141,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     } else if (vencidasPendentes > 0) {
       fraseRitmo = `Era para estar em ${esperado} hoje.`; // a tarefa atrasada aparece logo abaixo, no próximo passo
     } else {
-      fraseRitmo = `Era para estar em ${esperado} hoje. As tarefas foram feitas, mas trouxeram menos que o previsto.`;
+      fraseRitmo = `As tarefas feitas deveriam ter trazido ${formatValue(indicator.plannedValue)}, mas está em ${formatValue(numeroRealFrase)}.`;
     }
   } else if (pace.status === 'no-ritmo') {
     // Se as tarefas não bastam para a meta, não dá para dizer "dentro do plano":
@@ -152,7 +153,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
       : 'No ritmo para chegar na meta até o prazo';
   } else if (pace.status === 'vencido') {
     fraseRitmo = todasFeitas
-      ? 'O prazo acabou. As tarefas foram feitas, mas trouxeram menos que o previsto.'
+      ? `O prazo acabou. As tarefas feitas deveriam ter trazido ${formatValue(indicator.plannedValue)}, mas está em ${formatValue(numeroRealFrase)}.`
       : 'O prazo acabou e ainda tem tarefa por fazer.';
   } else if (pace.status === 'batida') {
     fraseRitmo = 'Meta batida!';
@@ -165,7 +166,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     ? 1
     : (numeroReal - indicator.initialValue) / (indicator.targetValue - indicator.initialValue);
   const progressoPctReal = Math.round(Math.min(Math.max(progressoReal, 0), 1) * 100);
-  const mostrarPrevisto = indicator.plannedValue !== numeroReal && temAcoesConcluidas;
 
   // Próximo passo: um único botão que diz o que fazer agora, conforme a situação.
   const hojeMs = startOfToday().getTime();
@@ -325,12 +325,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
             <div className={`h-full rounded-full ${COR_BARRA[pace.status]}`} style={{ width: `${progressoPctReal}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
-            {mostrarPrevisto && (
-              <>
-                <span title="O que as tarefas feitas deveriam ter trazido">previsto {formatValue(indicator.plannedValue)}</span>
-                <span aria-hidden>·</span>
-              </>
-            )}
             {pace.status === 'sem-prazo' ? (
               <button
                 type="button"
