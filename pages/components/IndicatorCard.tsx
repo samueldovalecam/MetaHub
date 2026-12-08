@@ -143,7 +143,11 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
       fraseRitmo = `Era para estar em ${esperado} hoje. As tarefas foram feitas, mas trouxeram menos que o previsto.`;
     }
   } else if (pace.status === 'no-ritmo') {
-    fraseRitmo = pace.ritmoPeloPlano
+    // Se as tarefas não bastam para a meta, não dá para dizer "dentro do plano":
+    // o próximo passo (anotar mais uma tarefa) já explica.
+    fraseRitmo = isUnderPlanned
+      ? null
+      : pace.ritmoPeloPlano
       ? 'Dentro do plano: as tarefas planejadas trazem o resultado esperado'
       : 'No ritmo para chegar na meta até o prazo';
   } else if (pace.status === 'vencido') {
