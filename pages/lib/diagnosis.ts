@@ -43,7 +43,7 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
   } else if (faltaPlanejar > 0) {
     itens.push({
       kind: 'plano-curto',
-      titulo: `As tarefas não bastam: faltam ${fmt(faltaPlanejar)}`,
+      titulo: 'As tarefas não bastam para chegar na meta',
       explicacao: 'Mesmo fazendo todas, não chega na meta.',
       passos: [
         'Anote mais uma tarefa para cobrir o que falta.',

@@ -161,7 +161,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   // Número grande = resultado real (o último anotado). Sem nada anotado, é o
   // ponto de partida; o que as tarefas feitas preveem aparece pequeno ao lado.
   const numeroReal = temResultado ? indicator.currentValue : indicator.initialValue;
-  const faltaReal = Math.max((indicator.targetValue - numeroReal) * direcao, 0);
   const progressoReal = indicator.targetValue === indicator.initialValue
     ? 1
     : (numeroReal - indicator.initialValue) / (indicator.targetValue - indicator.initialValue);
@@ -195,7 +194,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     // A frase de situação logo acima já explica; aqui fica só o botão.
     proximo = { label: 'Ver o que mudar', onClick: () => setShowHelp(true) };
   } else if (isUnderPlanned) {
-    proximo = { motivo: `As tarefas não bastam: faltam ${formatValue(missingPlanned)}.`, label: 'Anotar mais uma tarefa', onClick: abrirNovaTarefa };
+    proximo = { motivo: 'As tarefas anotadas não bastam para chegar na meta.', label: 'Anotar mais uma tarefa', onClick: abrirNovaTarefa };
   } else if (temAcoesConcluidas && (diasSemResultado === null || diasSemResultado >= 7)) {
     proximo = {
       motivo: diasSemResultado === null ? 'Você ainda não anotou o resultado.' : `Faz ${diasSemResultado} dias que não anota o resultado.`,
@@ -326,14 +325,12 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
             <div className={`h-full rounded-full ${COR_BARRA[pace.status]}`} style={{ width: `${progressoPctReal}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
-            <span>{faltaReal > 0 ? `Faltam ${formatValue(faltaReal)}` : 'Meta alcançada'}</span>
             {mostrarPrevisto && (
               <>
-                <span aria-hidden>·</span>
                 <span title="O que as tarefas feitas deveriam ter trazido">previsto {formatValue(indicator.plannedValue)}</span>
+                <span aria-hidden>·</span>
               </>
             )}
-            <span aria-hidden>·</span>
             {pace.status === 'sem-prazo' ? (
               <button
                 type="button"
