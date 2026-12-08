@@ -19,6 +19,7 @@ export const buildTemplateActions = (
   targetValue: number,
   unit: IndicatorUnit,
   targetDate?: string,
+  responsavel?: string,
 ) => {
   const gap = targetValue - startValue;
   const hoje = startOfToday();
@@ -35,7 +36,7 @@ export const buildTemplateActions = (
     return {
       title: a.title,
       description: a.description,
-      responsible: 'A definir',
+      responsible: responsavel?.trim() || 'A definir',
       contribution,
       deadline: toISO(prazo),
     };

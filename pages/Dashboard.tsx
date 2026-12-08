@@ -95,7 +95,7 @@ export const Dashboard = () => {
         unit: ind.unit,
         initialValue: Number(ind.initial_value),
         targetValue: Number(ind.target_value),
-        targetDate: ind.target_date || undefined,
+        targetDate: undefined, // o prazo é sempre a data da última tarefa
         startDate: (ind.created_at || new Date().toISOString()).slice(0, 10),
         measurements: (ind.measurements || [])
           .map((m: any) => ({
@@ -298,7 +298,7 @@ export const Dashboard = () => {
 
       // Modelo escolhido: cria as ações sugeridas junto com o indicador.
       if (!error && created && data.templateActions?.length) {
-        const rows = buildTemplateActions(data.templateActions, data.startValue, data.targetValue, data.unit, data.targetDate)
+        const rows = buildTemplateActions(data.templateActions, data.startValue, data.targetValue, data.unit, data.targetDate, user.name)
           .map(a => ({ ...a, indicator_id: created.id, user_id: session.user.id, completed: false }));
         const { error: actionsError } = await supabase.from('actions').insert(rows);
         if (actionsError) console.error('Error creating template actions:', actionsError);

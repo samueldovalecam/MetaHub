@@ -284,29 +284,14 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               </span>
               <span className="text-gray-500"> de {formatValue(indicator.targetValue)}</span>
             </div>
-            {pace.status === 'sem-prazo' ? (
-              <button
-                type="button"
-                onClick={() => onEdit(indicator.id)}
-                className="shrink-0 inline-flex items-center gap-1 rounded-full border border-dashed border-gray-300 px-2.5 py-0.5 text-sm text-gray-600 hover:text-blue-600 hover:border-blue-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            {pace.prazo && (
+              <span
+                className={`shrink-0 text-sm font-medium ${pace.status === 'vencido' ? 'text-red-600' : 'text-gray-900'}`}
+                title={`Data da última tarefa${pace.daysLeft !== undefined && pace.daysLeft >= 0 ? ` · ${pace.daysLeft === 0 ? 'é hoje' : `faltam ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`}` : ''}`}
               >
-                <Flag className="w-3.5 h-3.5" /> Definir prazo
-              </button>
-            ) : pace.prazo ? (
-              <button
-                type="button"
-                onClick={() => onEdit(indicator.id)}
-                className={`shrink-0 text-right text-sm font-medium rounded hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${pace.status === 'vencido' ? 'text-red-600' : 'text-gray-900'}`}
-                title={pace.prazoPelasTarefas
-                  ? 'Sem prazo definido: vale a data da última tarefa. Clique para definir outro.'
-                  : pace.daysLeft !== undefined && pace.daysLeft >= 0
-                  ? `${pace.daysLeft === 0 ? 'Vence hoje' : `Faltam ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`}. Clique para mudar.`
-                  : 'Mudar o prazo'}
-              >
-                {`Prazo: ${dataPrazo}`}
-                {pace.prazoPelasTarefas && <span className="block text-[11px] font-normal text-gray-500">pela última tarefa</span>}
-              </button>
-            ) : null}
+                Prazo: {dataPrazo}
+              </span>
+            )}
           </div>
           <div className="mt-2 h-1 rounded-full bg-gray-100 overflow-hidden">
             <div className={`h-full rounded-full ${COR_BARRA[pace.status]}`} style={{ width: `${progressoPctReal}%` }} />

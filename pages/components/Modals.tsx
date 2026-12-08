@@ -110,7 +110,6 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
   const [unit, setUnit] = useState<IndicatorUnit>('currency');
   const [currentValue, setCurrentValue] = useState('');
   const [targetValue, setTargetValue] = useState('');
-  const [targetDate, setTargetDate] = useState('');
   const [segmentId, setSegmentId] = useState<string | null>(null);
   const [template, setTemplate] = useState<IndicatorTemplate | null>(null);
   const [createActions, setCreateActions] = useState(true);
@@ -131,7 +130,6 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
       setUnit(initialData.unit);
       setCurrentValue(initialData.initialValue.toString());
       setTargetValue(initialData.targetValue.toString());
-      setTargetDate(initialData.targetDate || '');
     } else if (isOpen && !initialData) {
       // Reset for create mode
       setTitle('');
@@ -139,7 +137,6 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
       setUnit('currency');
       setCurrentValue('');
       setTargetValue('');
-      setTargetDate('');
     }
     setSegmentId(null);
     setTemplate(null);
@@ -159,7 +156,6 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
         unit,
         startValue: Number(currentValue),
         targetValue: Number(targetValue),
-        targetDate: targetDate || undefined,
         templateActions: !initialData && template && createActions ? template.actions : undefined,
       });
       onClose();
@@ -311,18 +307,6 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Até quando? (opcional)</label>
-            <input
-              type="date"
-              value={targetDate}
-              onChange={e => setTargetDate(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700"
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              Se deixar em branco, vale a data da última tarefa.
-            </p>
-          </div>
 
           {initialData && (
             <p className="text-xs text-gray-500 -mt-1">
