@@ -60,7 +60,7 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
       passos: [
         'Pergunte a quem faz: o que está travando?',
         'Divida em partes menores, com prazo curto.',
-        'Se não faz mais sentido, apague e anote outra.',
+        'Se não faz mais sentido, apague.',
       ],
     });
   }
