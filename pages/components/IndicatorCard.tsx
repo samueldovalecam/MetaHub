@@ -182,7 +182,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   if (pace.status === 'batida') {
     proximo = null;
   } else if (!hasActions) {
-    proximo = { motivo: 'O que você vai fazer para chegar na meta?', label: 'Anotar o que vou fazer', onClick: abrirNovaTarefa };
+    proximo = { motivo: 'O que você vai fazer para chegar na meta?', label: 'Anotar tarefa', onClick: abrirNovaTarefa };
   } else if (atrasada) {
     // A tarefa atrasada já aparece em vermelho na lista; sem botão extra.
     proximo = null;
@@ -190,15 +190,15 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     // A frase de situação já explica e tem o link "Ver o que fazer".
     proximo = null;
   } else if (isUnderPlanned) {
-    proximo = { motivo: 'As tarefas anotadas não bastam para chegar na meta.', label: 'Anotar mais uma tarefa', onClick: abrirNovaTarefa };
+    proximo = { motivo: 'As tarefas anotadas não bastam para chegar na meta.', label: 'Anotar tarefa', onClick: abrirNovaTarefa };
   } else if (temAcoesConcluidas && (diasSemResultado === null || diasSemResultado >= 7)) {
     proximo = {
       motivo: diasSemResultado === null ? 'Você ainda não anotou o resultado.' : `Faz ${diasSemResultado} dias que não anota o resultado.`,
-      label: 'Anotar o resultado de hoje',
+      label: 'Anotar resultado',
       onClick: () => onRegisterResult(indicator.id),
     };
   } else if (tarefaDepoisDoPrazo) {
-    proximo = { motivo: 'Tem tarefa que termina depois do prazo.', label: 'Mudar o prazo', onClick: () => onEdit(indicator.id) };
+    proximo = { motivo: 'Tem tarefa que termina depois do prazo.', label: 'Mudar prazo', onClick: () => onEdit(indicator.id) };
   }
 
   const renderAcao = (action: Indicator['actions'][number]) => (
@@ -362,18 +362,18 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           )}
         </div>
 
-        {/* 3. O que faço agora? Um único botão de próximo passo */}
+        {/* 3. O que faço agora? Uma frase curta com o próximo passo clicável, discreto */}
         {proximo && (
-          <div className="mt-3">
-            {proximo.motivo && <p className="text-xs text-gray-600 mb-1.5">{proximo.motivo}</p>}
+          <p className="mt-2 text-xs text-gray-600">
+            {proximo.motivo}{' '}
             <button
               type="button"
               onClick={proximo.onClick}
-              className="w-full rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500"
+              className="font-semibold text-blue-600 hover:text-blue-800 underline underline-offset-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               {proximo.label}
             </button>
-          </div>
+          </p>
         )}
       </div>
 
