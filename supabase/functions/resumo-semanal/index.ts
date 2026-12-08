@@ -41,21 +41,55 @@ const fmt = (v: number, unit: Unit) => {
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// Mesma regra do app (lib/indicatorStatus.ts).
-function ritmo(ind: any, atual: number, hoje: number) {
+const VERDE = "#15803d";
+const AMARELO = "#b45309";
+const VERMELHO = "#b91c1c";
+
+// Mesma regra e mesmas frases do cartão no app (components/IndicatorCard.tsx e
+// lib/indicatorStatus.ts): o prazo é a data da última tarefa e o ritmo segue o
+// plano (até hoje, o número deveria ter subido o que as tarefas vencidas prometiam).
+function situacao(ind: any, estimado: number, previsto: number, hoje: number) {
+  const unit = ind.unit as Unit;
   const inicial = Number(ind.initial_value);
   const meta = Number(ind.target_value);
   const total = meta - inicial;
-  const progresso = total === 0 ? 1 : (atual - inicial) / total;
-  if (progresso >= 1) return { texto: "Meta batida", cor: "#15803d" };
-  if (!ind.target_date) return { texto: "Sem prazo", cor: "#6b7280" };
-  const fim = dataMs(ind.target_date);
-  const inicio = Math.min(dataMs(ind.created_at), fim);
-  if (hoje > fim) return { texto: "Prazo acabou", cor: "#b91c1c" };
-  const t = fim - inicio <= 0 ? 1 : Math.min(Math.max((hoje - inicio) / (fim - inicio), 0), 1);
-  return progresso + 0.1 >= t
-    ? { texto: "Indo bem", cor: "#15803d" }
-    : { texto: "Ficando para trás", cor: "#b45309" };
+  const direcao = total >= 0 ? 1 : -1;
+  const acoes = ind.actions ?? [];
+  const progresso = total === 0 ? 1 : (estimado - inicial) / total;
+  if (progresso >= 1) return { texto: "Meta batida!", cor: VERDE, prazo: null as string | null };
+
+  const datas = acoes.map((a: any) => a.deadline).filter(Boolean).sort();
+  if (!datas.length) return { texto: "Ainda sem tarefas anotadas.", cor: AMARELO, prazo: null };
+  const prazo: string = datas[datas.length - 1];
+
+  const pendentes = acoes.filter((a: any) => !a.completed);
+  const vencidas = acoes.filter((a: any) => a.deadline && dataMs(a.deadline) < hoje);
+  const vencidasPendentes = vencidas.filter((a: any) => !a.completed).length;
+  const temResultado = (ind.indicator_measurements ?? []).length > 0;
+  const tarefasNaoDeram = temResultado && (previsto - estimado) * direcao > 0;
+
+  if (hoje > dataMs(prazo)) {
+    return pendentes.length === 0
+      ? { texto: `O prazo acabou. As tarefas feitas deveriam ter trazido ${fmt(previsto, unit)}, mas está em ${fmt(estimado, unit)}.`, cor: VERMELHO, prazo }
+      : { texto: "O prazo acabou e ainda tem tarefa por fazer.", cor: VERMELHO, prazo };
+  }
+
+  const esperado = inicial + vencidas.reduce((s: number, a: any) => s + Number(a.contribution), 0);
+  const abaixo = (esperado - estimado) * direcao > Math.abs(total) * 0.02;
+  if (abaixo) {
+    return vencidasPendentes > 0
+      ? { texto: vencidasPendentes === 1 ? "Tem 1 tarefa atrasada." : `Tem ${vencidasPendentes} tarefas atrasadas.`, cor: AMARELO, prazo }
+      : { texto: `As tarefas feitas deveriam ter trazido ${fmt(previsto, unit)}, mas está em ${fmt(estimado, unit)}.`, cor: AMARELO, prazo };
+  }
+  if (tarefasNaoDeram) {
+    return { texto: `As tarefas feitas deveriam ter trazido ${fmt(previsto, unit)}, mas está em ${fmt(estimado, unit)}.`, cor: AMARELO, prazo };
+  }
+
+  const pendenteContrib = pendentes.reduce((s: number, a: any) => s + Number(a.contribution), 0);
+  if ((meta - estimado - pendenteContrib) * direcao > 0) {
+    return { texto: "As tarefas anotadas não bastam para chegar na meta.", cor: AMARELO, prazo };
+  }
+  return { texto: "Dentro do plano: as tarefas planejadas trazem o resultado esperado.", cor: VERDE, prazo };
 }
 
 function montarEmail(nome: string, indicadores: any[]) {
@@ -69,8 +103,15 @@ function montarEmail(nome: string, indicadores: any[]) {
     const concluidas = acoes.filter((a: any) => a.completed).reduce((s: number, a: any) => s + Number(a.contribution), 0);
     const medicoes = [...(ind.indicator_measurements ?? [])].sort((a: any, b: any) =>
       b.measured_at.localeCompare(a.measured_at) || b.created_at.localeCompare(a.created_at));
-    const atual = medicoes.length ? Number(medicoes[0].value) : Number(ind.initial_value) + concluidas;
-    const r = ritmo(ind, atual, hoje);
+    const previsto = Number(ind.initial_value) + concluidas;
+    // Para o ritmo: o resultado anotado ou, sem anotação, a estimativa pelas tarefas feitas (como no app).
+    const estimado = medicoes.length ? Number(medicoes[0].value) : previsto;
+    // Número mostrado: só o real (o último anotado) ou o ponto de partida.
+    const real = medicoes.length ? Number(medicoes[0].value) : Number(ind.initial_value);
+    const r = situacao(ind, estimado, previsto, hoje);
+    const ultimaMedicao = medicoes.length ? dataMs(medicoes[0].measured_at) : null;
+    const pedirResultado = r.texto !== "Meta batida!" && acoes.some((a: any) => a.completed) &&
+      (ultimaMedicao === null || hoje - ultimaMedicao >= 7 * DIA);
     const pendentes = acoes.filter((a: any) => !a.completed && a.deadline);
     const atrasadas = pendentes.filter((a: any) => dataMs(a.deadline) < hoje);
     const semana = pendentes.filter((a: any) => dataMs(a.deadline) >= hoje && dataMs(a.deadline) <= hoje + 7 * DIA);
@@ -90,9 +131,11 @@ function montarEmail(nome: string, indicadores: any[]) {
       <div style="border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:0 0 12px">
         <div style="font-size:16px;font-weight:700;color:#111827">${esc(ind.title)}</div>
         <div style="margin-top:4px;font-size:14px;color:#374151">
-          Atual <b>${fmt(atual, unit)}</b> · Meta <b>${fmt(Number(ind.target_value), unit)}</b>
-          · <span style="color:${r.cor};font-weight:600">${r.texto}</span>
+          <b>${fmt(real, unit)}</b> de ${fmt(Number(ind.target_value), unit)}
+          ${r.prazo ? ` · <span style="color:${r.cor === VERMELHO ? VERMELHO : "#111827"}">Prazo: ${fmtData(r.prazo)}</span>` : ""}
         </div>
+        <div style="margin-top:8px;font-size:13px;color:${r.cor};font-weight:600">${r.texto}</div>
+        ${pedirResultado ? `<div style="margin-top:4px;font-size:13px;color:#4b5563">Anote o resultado desta semana para saber se as tarefas estão funcionando.</div>` : ""}
         ${lista(`${atrasadas.length} tarefa(s) atrasada(s)`, atrasadas, "#b91c1c")}
         ${lista("Para esta semana", semana, "#1d4ed8")}
       </div>`;
