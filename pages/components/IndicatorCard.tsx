@@ -147,7 +147,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     // Se as tarefas não bastam para a meta, não dá para dizer "dentro do plano":
     // o próximo passo (anotar mais uma tarefa) já explica.
     fraseRitmo = isUnderPlanned
-      ? null
+      ? 'As tarefas anotadas não bastam para chegar na meta.'
       : pace.ritmoPeloPlano
       ? 'Dentro do plano: as tarefas planejadas trazem o resultado esperado'
       : 'No ritmo para chegar na meta até o prazo';
@@ -166,40 +166,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     ? 1
     : (numeroReal - indicator.initialValue) / (indicator.targetValue - indicator.initialValue);
   const progressoPctReal = Math.round(Math.min(Math.max(progressoReal, 0), 1) * 100);
-
-  // Próximo passo: um único botão que diz o que fazer agora, conforme a situação.
-  const hojeMs = startOfToday().getTime();
-  const atrasada = indicator.actions
-    .filter(a => !a.completed && a.deadline && parseDateOnly(a.deadline).getTime() < hojeMs)
-    .sort((a, b) => (a.deadline! < b.deadline! ? -1 : 1))[0];
-  const diasSemResultado = temResultado
-    ? Math.floor((hojeMs - parseDateOnly(ultimoResultado.measuredAt).getTime()) / 86400000)
-    : null;
-  const tarefaDepoisDoPrazo = !!indicator.targetDate && indicator.actions.some(
-    a => !a.completed && a.deadline && a.deadline > indicator.targetDate!
-  );
-  let proximo: { motivo?: string; label: string; onClick: () => void } | null = null;
-  if (pace.status === 'batida') {
-    proximo = null;
-  } else if (!hasActions) {
-    proximo = { motivo: 'O que você vai fazer para chegar na meta?', label: 'Anotar tarefa', onClick: abrirNovaTarefa };
-  } else if (atrasada) {
-    // A tarefa atrasada já aparece em vermelho na lista; sem botão extra.
-    proximo = null;
-  } else if (realAbaixoDoPrevisto) {
-    // A frase de situação já explica e tem o link "Ver o que fazer".
-    proximo = null;
-  } else if (isUnderPlanned) {
-    proximo = { motivo: 'As tarefas anotadas não bastam para chegar na meta.', label: 'Anotar tarefa', onClick: abrirNovaTarefa };
-  } else if (temAcoesConcluidas && (diasSemResultado === null || diasSemResultado >= 7)) {
-    proximo = {
-      motivo: diasSemResultado === null ? 'Você ainda não anotou o resultado.' : `Faz ${diasSemResultado} dias que não anota o resultado.`,
-      label: 'Anotar resultado',
-      onClick: () => onRegisterResult(indicator.id),
-    };
-  } else if (tarefaDepoisDoPrazo) {
-    proximo = { motivo: 'Tem tarefa que termina depois do prazo.', label: 'Mudar prazo', onClick: () => onEdit(indicator.id) };
-  }
 
   const renderAcao = (action: Indicator['actions'][number]) => (
     <ActionItemComponent
@@ -348,9 +314,9 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
 
           {/* 2. Estou bem? Uma frase só, na cor da situação */}
           {fraseRitmo && (
-            <p className={`mt-2 rounded-md px-2 py-1 text-xs ${STATUS_ESTILO[pace.status]}`}>
+            <p className={`mt-2 rounded-md px-2 py-1 text-xs ${pace.status === 'no-ritmo' && isUnderPlanned ? STATUS_ESTILO.abaixo : STATUS_ESTILO[pace.status]}`}>
               {fraseRitmo}
-              {(pace.status === 'abaixo' || pace.status === 'vencido') && (
+              {(pace.status === 'abaixo' || pace.status === 'vencido' || isUnderPlanned) && (
                 <>
                   {' '}
                   <button type="button" onClick={() => setShowHelp(true)} className="font-semibold underline underline-offset-2">
@@ -362,19 +328,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           )}
         </div>
 
-        {/* 3. O que faço agora? Uma frase curta com o próximo passo clicável, discreto */}
-        {proximo && (
-          <p className="mt-2 text-xs text-gray-600">
-            {proximo.motivo}{' '}
-            <button
-              type="button"
-              onClick={proximo.onClick}
-              className="font-semibold text-blue-600 hover:text-blue-800 underline underline-offset-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            >
-              {proximo.label}
-            </button>
-          </p>
-        )}
       </div>
 
       {/* Adicionar tarefa */}
