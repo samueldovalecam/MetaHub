@@ -187,8 +187,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     // A tarefa atrasada já aparece em vermelho na lista; sem botão extra.
     proximo = null;
   } else if (realAbaixoDoPrevisto) {
-    // A frase de situação logo acima já explica; aqui fica só o botão.
-    proximo = { label: 'Ver o que mudar', onClick: () => setShowHelp(true) };
+    // A frase de situação já explica e tem o link "Ver o que fazer".
+    proximo = null;
   } else if (isUnderPlanned) {
     proximo = { motivo: 'As tarefas anotadas não bastam para chegar na meta.', label: 'Anotar mais uma tarefa', onClick: abrirNovaTarefa };
   } else if (temAcoesConcluidas && (diasSemResultado === null || diasSemResultado >= 7)) {
