@@ -313,41 +313,41 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           </div>
         </div>
 
-        {/* 1. Onde estou? Número real, meta e barra */}
+        {/* 1. Onde estou? Número real e meta à esquerda, prazo à direita, barra embaixo */}
         <div className="mt-3">
-          <div className="text-sm text-gray-900 truncate">
-            <span className="text-xl font-semibold" title={temResultado ? `Anotado em ${parseDateOnly(ultimoResultado.measuredAt).toLocaleDateString('pt-BR')}` : 'Ainda sem resultado anotado'}>
-              {formatValue(numeroReal)}
-            </span>
-            <span className="text-gray-500"> de {formatValue(indicator.targetValue)}</span>
-          </div>
-          <div className="mt-2 h-1 rounded-full bg-gray-100 overflow-hidden">
-            <div className={`h-full rounded-full ${COR_BARRA[pace.status]}`} style={{ width: `${progressoPctReal}%` }} />
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="text-sm text-gray-900 truncate min-w-0">
+              <span className="text-xl font-semibold" title={temResultado ? `Anotado em ${parseDateOnly(ultimoResultado.measuredAt).toLocaleDateString('pt-BR')}` : 'Ainda sem resultado anotado'}>
+                {formatValue(numeroReal)}
+              </span>
+              <span className="text-gray-500"> de {formatValue(indicator.targetValue)}</span>
+            </div>
             {pace.status === 'sem-prazo' ? (
               <button
                 type="button"
                 onClick={() => onEdit(indicator.id)}
-                className="inline-flex items-center gap-1 rounded-full border border-dashed border-gray-300 px-2 py-0.5 text-gray-500 hover:text-blue-600 hover:border-blue-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="shrink-0 inline-flex items-center gap-1 rounded-full border border-dashed border-gray-300 px-2.5 py-0.5 text-sm text-gray-600 hover:text-blue-600 hover:border-blue-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
-                <Flag className="w-3 h-3" /> Definir prazo
+                <Flag className="w-3.5 h-3.5" /> Definir prazo
               </button>
             ) : pace.prazo ? (
               <button
                 type="button"
                 onClick={() => onEdit(indicator.id)}
-                className="inline-flex items-center gap-1 rounded hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                title={pace.prazoPelasTarefas ? 'Sem prazo definido: vale a data da última tarefa. Clique para definir outro.' : 'Mudar o prazo'}
+                className={`shrink-0 text-right text-sm font-medium rounded hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${pace.status === 'vencido' ? 'text-red-600' : 'text-gray-900'}`}
+                title={pace.prazoPelasTarefas
+                  ? 'Sem prazo definido: vale a data da última tarefa. Clique para definir outro.'
+                  : pace.daysLeft !== undefined && pace.daysLeft >= 0
+                  ? `${pace.daysLeft === 0 ? 'Vence hoje' : `Faltam ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`}. Clique para mudar.`
+                  : 'Mudar o prazo'}
               >
-                <Flag className="w-3 h-3 shrink-0" />
-                {pace.status === 'vencido'
-                  ? `Prazo acabou em ${dataPrazo}`
-                  : pace.daysLeft === undefined
-                  ? `Prazo: ${dataPrazo}`
-                  : `Prazo: ${dataPrazo}${pace.prazoPelasTarefas ? ' (última tarefa)' : ''} · ${pace.daysLeft === 0 ? 'é hoje' : `daqui a ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`}`}
+                {pace.status === 'vencido' ? `Prazo acabou: ${dataPrazo}` : `Prazo: ${dataPrazo}`}
+                {pace.prazoPelasTarefas && <span className="block text-[11px] font-normal text-gray-500">pela última tarefa</span>}
               </button>
             ) : null}
+          </div>
+          <div className="mt-2 h-1 rounded-full bg-gray-100 overflow-hidden">
+            <div className={`h-full rounded-full ${COR_BARRA[pace.status]}`} style={{ width: `${progressoPctReal}%` }} />
           </div>
 
           {/* 2. Estou bem? Uma frase só, na cor da situação */}
