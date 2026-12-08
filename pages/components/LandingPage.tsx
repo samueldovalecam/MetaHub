@@ -153,7 +153,7 @@ export const LandingPage = () => {
                         <Passo
                             numero="3"
                             titulo="Acompanhe e receba avisos"
-                            texto="Marque o que já foi feito e anote quanto vendeu. Se estiver ficando para trás, o Supgest mostra o que dá para fazer."
+                            texto="Marque o que já foi feito. Se estiver ficando para trás, o Supgest mostra o que dá para fazer."
                         />
                     </ol>
                 </div>
@@ -183,27 +183,26 @@ export const LandingPage = () => {
                     <Recurso
                         invertido
                         titulo="Mostra se você está indo bem ou ficando para trás"
-                        texto="Anote quanto faturou e veja, pela data que você escolheu, se está no caminho. Sem precisar fazer conta."
+                        texto="Marque as tarefas feitas e veja se está no caminho para chegar na meta no prazo. Sem precisar fazer conta."
                     >
                         <div className="space-y-2 max-w-sm">
-                            <Selo cor="verde" texto="Indo bem · 12 dias restantes" />
-                            <Selo cor="ambar" texto="Ficando para trás · 9 dias restantes" />
-                            <p className="text-sm text-amber-800 pl-1">Pelo prazo, já deveria estar em R$ 80.000.</p>
+                            <Selo cor="verde" texto="Dentro do plano: as tarefas planejadas trazem o resultado esperado" />
+                            <Selo cor="ambar" texto="Tem 1 tarefa atrasada." />
                         </div>
                     </Recurso>
 
                     <Recurso
                         titulo="Diz o que fazer quando não está dando certo"
-                        texto="Tarefa atrasada, ideia que não trouxe cliente, mês mais fraco que o esperado: o Supgest mostra os próximos passos em linguagem simples."
+                        texto="Tarefa atrasada, tarefas que não bastam, prazo apertado: o Supgest mostra os próximos passos em linguagem simples."
                     >
                         <div className="rounded-xl border border-stone-200 bg-white p-5 max-w-sm text-sm shadow-sm">
                             <div className="flex items-center gap-2 font-semibold text-stone-900">
-                                <LifeBuoy className="w-4 h-4 text-amber-600" /> As tarefas foram feitas, mas o resultado não veio
+                                <LifeBuoy className="w-4 h-4 text-amber-600" /> 1 tarefa atrasada
                             </div>
                             <ul className="mt-3 space-y-1.5 text-stone-600 list-disc pl-5">
-                                <li>A tarefa foi bem feita?</li>
-                                <li>Os clientes responderam? Talvez seja a oferta ou o preço.</li>
-                                <li>O que deu certo, faça de novo. O que não deu resultados, troque por outra ideia.</li>
+                                <li>Pergunte a quem faz: o que está travando?</li>
+                                <li>Divida em partes menores, com prazo curto.</li>
+                                <li>Se não faz mais sentido, apague e anote outra.</li>
                             </ul>
                         </div>
                     </Recurso>

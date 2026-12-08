@@ -1,7 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { EmptyBoard } from './components/EmptyBoard';
-import { ResultsModal } from './components/ResultsModal';
 import { ReviewModal, ReviewEntry } from './components/ReviewModal';
 import { parseDateOnly } from './lib/dates';
 import { formatIndicatorValue } from './lib/format';
@@ -34,7 +33,6 @@ export const Dashboard = () => {
   });
   const [activeIndicatorId, setActiveIndicatorId] = useState<string | null>(null);
   const [indicatorsLoaded, setIndicatorsLoaded] = useState(false);
-  const [resultsIndicatorId, setResultsIndicatorId] = useState<string | null>(null);
   const [showReview, setShowReview] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
 
@@ -138,8 +136,8 @@ export const Dashboard = () => {
         return {
           ...ind,
           plannedValue,
-          // Com resultado real registrado, ele manda; sem registro, estima pelas ações.
-          currentValue: ind.measurements.length > 0 ? ind.measurements[0].value : plannedValue,
+          // O número da meta é sempre o que as tarefas feitas trouxeram.
+          currentValue: plannedValue,
         };
       });
 
@@ -522,50 +520,19 @@ export const Dashboard = () => {
     window.location.href = finalUrl;
   };
 
-  // Resultado real do indicador (indicator_measurements).
-  const handleAddMeasurement = async (indicatorId: string, value: number, measuredAt: string, note?: string) => {
-    if (!session?.user) return false;
-    const { error } = await supabase.from('indicator_measurements').insert({
-      indicator_id: indicatorId,
-      user_id: session.user.id,
-      value,
-      measured_at: measuredAt,
-      note: note || null,
-    });
-    if (error) {
-      console.error('Error adding measurement:', error);
-      return false;
-    }
-    await fetchIndicators();
-    return true;
-  };
-
-  // Revisão do mês: resultado real (com os aprendizados na observação) + próxima ação.
+  // Conversa do mês: os aprendizados ficam na descrição da próxima tarefa.
   const handleSaveReview = async (indicatorId: string, entry: ReviewEntry) => {
     if (!session?.user) return false;
     const aprendizados = [
       entry.worked && `Funcionou: ${entry.worked}`,
       entry.notWorked && `Não funcionou: ${entry.notWorked}`,
     ].filter(Boolean).join(' | ');
-    const hoje = new Date();
-    const hojeISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
-
-    if (entry.value !== undefined) {
-      const { error } = await supabase.from('indicator_measurements').insert({
-        indicator_id: indicatorId,
-        user_id: session.user.id,
-        value: entry.value,
-        measured_at: hojeISO,
-        note: `Conversa do mês${aprendizados ? ` — ${aprendizados}` : ''}`,
-      });
-      if (error) { console.error('Error saving review result:', error); return false; }
-    }
     if (entry.nextAction) {
       const { error } = await supabase.from('actions').insert({
         indicator_id: indicatorId,
         user_id: session.user.id,
         title: entry.nextAction.title,
-        description: entry.value === undefined && aprendizados ? aprendizados : null,
+        description: aprendizados || null,
         responsible: entry.nextAction.responsible,
         contribution: entry.nextAction.contribution,
         deadline: entry.nextAction.deadline,
@@ -575,23 +542,6 @@ export const Dashboard = () => {
     }
     await fetchIndicators();
     return true;
-  };
-
-  // Revisão "pendente": algum indicador sem resultado registrado há mais de 30 dias
-  // (indicadores criados há menos de 30 dias não contam).
-  const reviewDue = indicators.some(ind => {
-    const ultimo = ind.measurements[0]?.measuredAt || ind.startDate;
-    return Date.now() - parseDateOnly(ultimo).getTime() > 30 * 86400000;
-  });
-
-  const handleDeleteMeasurement = async (measurementId: string) => {
-    const { error } = await supabase.from('indicator_measurements').delete().eq('id', measurementId);
-    if (error) {
-      console.error('Error deleting measurement:', error);
-      alert('Não foi possível excluir o resultado.');
-      return;
-    }
-    await fetchIndicators();
   };
 
   // Liga/desliga o resumo semanal por e-mail.
@@ -640,13 +590,6 @@ export const Dashboard = () => {
         }}
         onSave={handleSaveIndicator}
         initialData={editingIndicator}
-      />
-      <ResultsModal
-        indicator={indicators.find(i => i.id === resultsIndicatorId) || null}
-        onClose={() => setResultsIndicatorId(null)}
-        onAdd={handleAddMeasurement}
-        onDelete={handleDeleteMeasurement}
-        formatValue={(v, ind) => formatIndicatorValue(v, ind.unit)}
       />
       <ReviewModal
         isOpen={showReview}
@@ -708,12 +651,11 @@ export const Dashboard = () => {
                 type="button"
                 onClick={() => setShowReview(true)}
                 className="relative inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"
-                title={reviewDue ? 'Tem objetivo sem resultado anotado há mais de 30 dias' : 'Veja como foi o mês e decida o que fazer agora'}
+                title="Veja como foi o mês e decida o que fazer agora"
               >
                 <CalendarCheck className="w-4 h-4" />
                 <span className="hidden sm:inline">Conversa do mês</span>
                 <span className="sm:hidden">Conversa</span>
-                {reviewDue && <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 ring-2 ring-white" />}
               </button>
             )}
           </div>
@@ -744,7 +686,6 @@ export const Dashboard = () => {
                     onEdit={handleEditIndicator}
                     onDeleteAction={handleDeleteAction}
                     onDeleteSubTask={handleDeleteSubTask}
-                    onRegisterResult={setResultsIndicatorId}
                     userName={user.name}
                   />
                 ))}

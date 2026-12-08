@@ -48,8 +48,8 @@ const VERMELHO = "#b91c1c";
 // Mesma regra e mesmas frases do cartão no app (components/IndicatorCard.tsx e
 // lib/indicatorStatus.ts): o prazo é a data da última tarefa e o ritmo segue o
 // plano (até hoje, o número deveria ter subido o que as tarefas vencidas prometiam).
-function situacao(ind: any, estimado: number, previsto: number, hoje: number) {
-  const unit = ind.unit as Unit;
+// O número da meta é sempre o ponto de partida + o que as tarefas feitas trouxeram.
+function situacao(ind: any, estimado: number, hoje: number) {
   const inicial = Number(ind.initial_value);
   const meta = Number(ind.target_value);
   const total = meta - inicial;
@@ -65,24 +65,16 @@ function situacao(ind: any, estimado: number, previsto: number, hoje: number) {
   const pendentes = acoes.filter((a: any) => !a.completed);
   const vencidas = acoes.filter((a: any) => a.deadline && dataMs(a.deadline) < hoje);
   const vencidasPendentes = vencidas.filter((a: any) => !a.completed).length;
-  const temResultado = (ind.indicator_measurements ?? []).length > 0;
-  const tarefasNaoDeram = temResultado && (previsto - estimado) * direcao > 0;
-
   if (hoje > dataMs(prazo)) {
     return pendentes.length === 0
-      ? { texto: `O prazo acabou. As tarefas feitas deveriam ter trazido ${fmt(previsto, unit)}, mas está em ${fmt(estimado, unit)}.`, cor: VERMELHO, prazo }
+      ? { texto: "As tarefas não bastaram para chegar na meta.", cor: VERMELHO, prazo }
       : { texto: "O prazo acabou e ainda tem tarefa por fazer.", cor: VERMELHO, prazo };
   }
 
   const esperado = inicial + vencidas.reduce((s: number, a: any) => s + Number(a.contribution), 0);
   const abaixo = (esperado - estimado) * direcao > Math.abs(total) * 0.02;
-  if (abaixo) {
-    return vencidasPendentes > 0
-      ? { texto: vencidasPendentes === 1 ? "Tem 1 tarefa atrasada." : `Tem ${vencidasPendentes} tarefas atrasadas.`, cor: AMARELO, prazo }
-      : { texto: `As tarefas feitas deveriam ter trazido ${fmt(previsto, unit)}, mas está em ${fmt(estimado, unit)}.`, cor: AMARELO, prazo };
-  }
-  if (tarefasNaoDeram) {
-    return { texto: `As tarefas feitas deveriam ter trazido ${fmt(previsto, unit)}, mas está em ${fmt(estimado, unit)}.`, cor: AMARELO, prazo };
+  if (abaixo && vencidasPendentes > 0) {
+    return { texto: vencidasPendentes === 1 ? "Tem 1 tarefa atrasada." : `Tem ${vencidasPendentes} tarefas atrasadas.`, cor: AMARELO, prazo };
   }
 
   const pendenteContrib = pendentes.reduce((s: number, a: any) => s + Number(a.contribution), 0);
@@ -101,17 +93,9 @@ function montarEmail(nome: string, indicadores: any[]) {
     const unit = ind.unit as Unit;
     const acoes = ind.actions ?? [];
     const concluidas = acoes.filter((a: any) => a.completed).reduce((s: number, a: any) => s + Number(a.contribution), 0);
-    const medicoes = [...(ind.indicator_measurements ?? [])].sort((a: any, b: any) =>
-      b.measured_at.localeCompare(a.measured_at) || b.created_at.localeCompare(a.created_at));
-    const previsto = Number(ind.initial_value) + concluidas;
-    // Para o ritmo: o resultado anotado ou, sem anotação, a estimativa pelas tarefas feitas (como no app).
-    const estimado = medicoes.length ? Number(medicoes[0].value) : previsto;
-    // Número mostrado: só o real (o último anotado) ou o ponto de partida.
-    const real = medicoes.length ? Number(medicoes[0].value) : Number(ind.initial_value);
-    const r = situacao(ind, estimado, previsto, hoje);
-    const ultimaMedicao = medicoes.length ? dataMs(medicoes[0].measured_at) : null;
-    const pedirResultado = r.texto !== "Meta batida!" && acoes.some((a: any) => a.completed) &&
-      (ultimaMedicao === null || hoje - ultimaMedicao >= 7 * DIA);
+    // Número da meta: ponto de partida + o que as tarefas feitas trouxeram (como no app).
+    const real = Number(ind.initial_value) + concluidas;
+    const r = situacao(ind, real, hoje);
     const pendentes = acoes.filter((a: any) => !a.completed && a.deadline);
     const atrasadas = pendentes.filter((a: any) => dataMs(a.deadline) < hoje);
     const semana = pendentes.filter((a: any) => dataMs(a.deadline) >= hoje && dataMs(a.deadline) <= hoje + 7 * DIA);
@@ -135,7 +119,6 @@ function montarEmail(nome: string, indicadores: any[]) {
           ${r.prazo ? ` · <span style="color:${r.cor === VERMELHO ? VERMELHO : "#111827"}">Prazo: ${fmtData(r.prazo)}</span>` : ""}
         </div>
         <div style="margin-top:8px;font-size:13px;color:${r.cor};font-weight:600">${r.texto}</div>
-        ${pedirResultado ? `<div style="margin-top:4px;font-size:13px;color:#4b5563">Anote o resultado desta semana para saber se as tarefas estão funcionando.</div>` : ""}
         ${lista(`${atrasadas.length} tarefa(s) atrasada(s)`, atrasadas, "#b91c1c")}
         ${lista("Para esta semana", semana, "#1d4ed8")}
       </div>`;
@@ -145,7 +128,7 @@ function montarEmail(nome: string, indicadores: any[]) {
     ? `Você tem <b>${totalAtrasadas} tarefa(s) atrasada(s)</b> e ${totalSemana} para esta semana.`
     : totalSemana
       ? `Você tem <b>${totalSemana} tarefa(s)</b> para esta semana.`
-      : "Nenhuma tarefa atrasada. Aproveite para anotar os resultados da semana.";
+      : "Nenhuma tarefa atrasada nem para esta semana.";
 
   const html = `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#111827">
@@ -188,7 +171,7 @@ Deno.serve(async (req) => {
   for (const d of destinatarios ?? []) {
     const { data: indicadores } = await supabase
       .from("indicators")
-      .select("*, actions(*), indicator_measurements(*)")
+      .select("*, actions(*)")
       .eq("user_id", d.id)
       .order("created_at", { ascending: true });
     if (!indicadores?.length) continue;

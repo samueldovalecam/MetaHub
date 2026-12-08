@@ -5,7 +5,6 @@ import { getIndicatorPace } from '../lib/indicatorStatus';
 import { formatIndicatorValue } from '../lib/format';
 
 export interface ReviewEntry {
-  value?: number;
   worked: string;
   notWorked: string;
   nextAction?: { title: string; responsible: string; contribution: number; deadline: string };
@@ -28,11 +27,10 @@ const STATUS: Record<string, string> = {
 
 const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm';
 
-// Conversa do mês: passa por cada indicador, registra o resultado real,
-// o que funcionou / não funcionou e já planeja a próxima ação.
+// Conversa do mês: passa por cada indicador, o que funcionou / não funcionou
+// e já planeja a próxima tarefa.
 export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, onClose, onSave }) => {
   const [step, setStep] = useState(0);
-  const [value, setValue] = useState('');
   const [worked, setWorked] = useState('');
   const [notWorked, setNotWorked] = useState('');
   const [actionTitle, setActionTitle] = useState('');
@@ -43,7 +41,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, on
   const [erro, setErro] = useState<string | null>(null);
 
   const limpar = () => {
-    setValue(''); setWorked(''); setNotWorked('');
+    setWorked(''); setNotWorked('');
     setActionTitle(''); setActionResponsible(''); setActionContribution(''); setActionDeadline('');
     setErro(null);
   };
@@ -71,16 +69,14 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, on
       setErro('Para criar a próxima tarefa, preencha quem faz, quanto deve trazer e até quando.');
       return;
     }
-    // Os aprendizados ficam na observação do resultado (ou na descrição da próxima ação).
-    if (value === '' && !temAcao && (worked.trim() || notWorked.trim())) {
-      setErro('Anote o número de hoje (ou uma próxima tarefa) para guardar o que você aprendeu.');
+    // Os aprendizados ficam na descrição da próxima tarefa.
+    if (!temAcao && (worked.trim() || notWorked.trim())) {
+      setErro('Anote a próxima tarefa para guardar o que você aprendeu.');
       return;
     }
-    const nada = value === '' && !worked.trim() && !notWorked.trim() && !temAcao;
-    if (!nada) {
+    if (temAcao) {
       setSaving(true);
       const ok = await onSave(ind.id, {
-        value: value === '' ? undefined : Number(value),
         worked: worked.trim(),
         notWorked: notWorked.trim(),
         nextAction: temAcao
@@ -146,24 +142,17 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, indicators, on
             })()}
 
             <div>
-              <label htmlFor="rev-valor" className="block text-sm font-medium text-gray-700 mb-1">
-                1. Qual é o número hoje?
-              </label>
-              <input id="rev-valor" type="number" step="any" value={value} onChange={e => setValue(e.target.value)} placeholder="Deixe em branco se não souber" className={inputClass} />
-            </div>
-
-            <div>
-              <label htmlFor="rev-funcionou" className="block text-sm font-medium text-gray-700 mb-1">2. O que funcionou este mês?</label>
+              <label htmlFor="rev-funcionou" className="block text-sm font-medium text-gray-700 mb-1">1. O que funcionou este mês?</label>
               <textarea id="rev-funcionou" rows={2} value={worked} onChange={e => setWorked(e.target.value)} placeholder="Ex.: a campanha no WhatsApp trouxe 5 clientes" className={inputClass} />
             </div>
 
             <div>
-              <label htmlFor="rev-naofuncionou" className="block text-sm font-medium text-gray-700 mb-1">3. O que não funcionou?</label>
+              <label htmlFor="rev-naofuncionou" className="block text-sm font-medium text-gray-700 mb-1">2. O que não funcionou?</label>
               <textarea id="rev-naofuncionou" rows={2} value={notWorked} onChange={e => setNotWorked(e.target.value)} placeholder="Ex.: a promoção de terça não teve procura" className={inputClass} />
             </div>
 
             <div>
-              <span className="block text-sm font-medium text-gray-700 mb-1">4. O que você vai fazer agora? (opcional)</span>
+              <span className="block text-sm font-medium text-gray-700 mb-1">3. O que você vai fazer agora?</span>
               <div className="grid gap-2">
                 <input type="text" aria-label="Próxima tarefa" value={actionTitle} onChange={e => setActionTitle(e.target.value)} placeholder="O que vai ser feito" className={inputClass} />
                 {actionTitle.trim() !== '' && (

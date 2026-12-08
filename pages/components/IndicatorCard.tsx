@@ -6,7 +6,7 @@ import { parseDateOnly, startOfToday } from '../lib/dates';
 import { formatIndicatorValue } from '../lib/format';
 import { getIndicatorPace, PaceStatus } from '../lib/indicatorStatus';
 import { GoalHelpModal } from './GoalHelpModal';
-import { MoreVertical, CirclePlus, ChevronRight, Calendar, Hash, Trash2, Edit2, AlignLeft, User, LineChart, Flag, LifeBuoy } from 'lucide-react';
+import { MoreVertical, CirclePlus, ChevronRight, Calendar, Hash, Trash2, Edit2, AlignLeft, User, Flag, LifeBuoy } from 'lucide-react';
 
 const COR_BARRA: Record<PaceStatus, string> = {
   'sem-prazo': 'bg-blue-600',
@@ -36,7 +36,6 @@ interface IndicatorCardProps {
   onEdit: (indicatorId: string) => void;
   onDeleteAction: (indicatorId: string, actionId: string) => void;
   onDeleteSubTask: (indicatorId: string, actionId: string, subTaskId: string) => void;
-  onRegisterResult: (indicatorId: string) => void;
   userName?: string; // nome de quem usa: já vem preenchido em "Quem faz?"
 }
 
@@ -52,7 +51,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   onEdit,
   onDeleteAction,
   onDeleteSubTask,
-  onRegisterResult,
   userName = ''
 }) => {
   const [isAdding, setIsAdding] = useState(false);
@@ -104,12 +102,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   // +1 para metas de aumentar (faturamento), -1 para metas de reduzir (custos).
   const direcao = indicator.targetValue >= indicator.initialValue ? 1 : -1;
   const pace = getIndicatorPace(indicator);
-  const temResultado = indicator.measurements.length > 0;
-  const ultimoResultado = indicator.measurements[0];
-  const temAcoesConcluidas = indicator.actions.some(a => a.completed);
-  // Resultado real abaixo do que as ações concluídas previam: o plano não está funcionando.
-  const realAbaixoDoPrevisto =
-    temResultado && temAcoesConcluidas && (indicator.plannedValue - indicator.currentValue) * direcao > 0;
   const hasActions = indicator.actions.length > 0;
 
   // Calculate total contribution from PENDING actions only
@@ -126,22 +118,19 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const dataPrazo = pace.prazo
     ? parseDateOnly(pace.prazo).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
     : '';
-  // Frase que explica a situação. A meta é consequência das tarefas: se as tarefas
-  // até hoje foram feitas e o número não veio, o que cada uma traz foi calculado a mais.
+  // Frase que explica a situação. O número da meta é a soma das tarefas feitas,
+  // então ficar para trás é sempre ter tarefa atrasada.
   const hojeDia = startOfToday().getTime();
   const tarefasVencidas = indicator.actions.filter(a => a.deadline && parseDateOnly(a.deadline).getTime() < hojeDia);
   const vencidasPendentes = tarefasVencidas.filter(a => !a.completed).length;
   const todasFeitas = hasActions && indicator.actions.every(a => a.completed);
-  const numeroRealFrase = indicator.currentValue;
   let fraseRitmo: string | null = null;
   if (pace.status === 'abaixo') {
     const esperado = pace.expectedNow !== undefined ? formatValue(pace.expectedNow) : '';
     if (!pace.ritmoPeloPlano) {
       fraseRitmo = `Era para estar em ${esperado} hoje, para chegar na meta no prazo.`;
-    } else if (vencidasPendentes > 0) {
-      fraseRitmo = vencidasPendentes === 1 ? 'Tem 1 tarefa atrasada.' : `Tem ${vencidasPendentes} tarefas atrasadas.`;
     } else {
-      fraseRitmo = `As tarefas feitas deveriam ter trazido ${formatValue(indicator.plannedValue)}, mas está em ${formatValue(numeroRealFrase)}.`;
+      fraseRitmo = vencidasPendentes === 1 ? 'Tem 1 tarefa atrasada.' : `Tem ${vencidasPendentes} tarefas atrasadas.`;
     }
   } else if (pace.status === 'no-ritmo') {
     // Se as tarefas não bastam para a meta, não dá para dizer "dentro do plano":
@@ -153,15 +142,14 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
       : 'No ritmo para chegar na meta até o prazo';
   } else if (pace.status === 'vencido') {
     fraseRitmo = todasFeitas
-      ? `O prazo acabou. As tarefas feitas deveriam ter trazido ${formatValue(indicator.plannedValue)}, mas está em ${formatValue(numeroRealFrase)}.`
+      ? 'As tarefas não bastaram para chegar na meta.'
       : 'O prazo acabou e ainda tem tarefa por fazer.';
   } else if (pace.status === 'batida') {
     fraseRitmo = 'Meta batida!';
   }
 
-  // Número grande = resultado real (o último anotado). Sem nada anotado, é o
-  // ponto de partida; o que as tarefas feitas preveem aparece pequeno ao lado.
-  const numeroReal = temResultado ? indicator.currentValue : indicator.initialValue;
+  // Número grande = ponto de partida + o que as tarefas feitas trouxeram.
+  const numeroReal = indicator.currentValue;
   const progressoReal = indicator.targetValue === indicator.initialValue
     ? 1
     : (numeroReal - indicator.initialValue) / (indicator.targetValue - indicator.initialValue);
@@ -215,7 +203,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
       indicator={showHelp ? indicator : null}
       onClose={() => setShowHelp(false)}
       onPlanAction={abrirNovaTarefa}
-      onRegisterResult={() => onRegisterResult(indicator.id)}
     />
     <div
       data-indicator-id={indicator.id}
@@ -253,12 +240,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                   <Edit2 className="w-4 h-4 text-gray-500" /> Editar objetivo
                 </button>
                 <button
-                  onClick={() => { onRegisterResult(indicator.id); setShowMenu(false); }}
-                  className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
-                >
-                  <LineChart className="w-4 h-4 text-gray-500" /> Anotar resultado
-                </button>
-                <button
                   onClick={() => { setShowHelp(true); setShowMenu(false); }}
                   className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
                 >
@@ -279,7 +260,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
         <div className="mt-3">
           <div className="flex items-baseline justify-between gap-3">
             <div className="text-sm text-gray-900 truncate min-w-0">
-              <span className="text-xl font-semibold" title={temResultado ? `Anotado em ${parseDateOnly(ultimoResultado.measuredAt).toLocaleDateString('pt-BR')}` : 'Ainda sem resultado anotado'}>
+              <span className="text-xl font-semibold" title="Ponto de partida + o que as tarefas feitas trouxeram">
                 {formatValue(numeroReal)}
               </span>
               <span className="text-gray-500"> de {formatValue(indicator.targetValue)}</span>

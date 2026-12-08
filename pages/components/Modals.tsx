@@ -310,7 +310,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
 
           {initialData && (
             <p className="text-xs text-gray-500 -mt-1">
-              O ponto de partida é o número do começo. Para atualizar o número de hoje, use "Anotar resultado" no cartão.
+              O ponto de partida é o número do começo. Ele sobe sozinho conforme você marca as tarefas como feitas.
             </p>
           )}
 
