@@ -117,13 +117,16 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
   };
 
   const formatValue = (val: number) => {
+    // Metas de reduzir guardam o peso negativo: mostra "−R$ 500,00", nunca "+-R$ 500,00".
+    const sinal = val < 0 ? '−' : '+';
+    const abs = Math.abs(val);
     if (unit === 'currency') {
-      return `+${val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+      return `${sinal}${abs.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
     }
     if (unit === 'percent') {
-      return `+${val}%`;
+      return `${sinal}${abs.toLocaleString('pt-BR')}%`;
     }
-    return `+${val}`;
+    return `${sinal}${abs.toLocaleString('pt-BR')}`;
   };
 
   const isDeadlinePassed = action.deadline
@@ -214,7 +217,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
             <span className={`text-sm leading-snug line-clamp-3 ${action.completed ? 'line-through text-gray-400' : 'text-gray-900'}`}>
               {action.title}
             </span>
-            <span className={`text-xs font-medium whitespace-nowrap mt-0.5 ${action.completed ? 'text-gray-400' : 'text-green-700'}`}>
+            <span className={`text-xs font-medium whitespace-nowrap mt-0.5 ${action.completed ? 'text-gray-400' : 'text-[#0B57D0]'}`}>
               {formatValue(action.contribution)}
             </span>
           </div>
