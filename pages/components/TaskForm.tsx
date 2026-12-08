@@ -79,7 +79,8 @@ export const TaskForm: React.FC<TaskFormProps> = ({ values, onChange, onSubmit, 
       </label>
 
       {/* Botõezinhos: prazo, quanto traz, quem faz */}
-      <div className="flex flex-wrap gap-2 pl-8 mt-2.5">
+      {/* Um por linha: assim a posição não muda conforme o tamanho do texto */}
+      <div className="flex flex-col items-start gap-2 pl-8 mt-2.5">
         <DateChip
           value={values.deadline}
           onChange={(d) => onChange({ ...values, deadline: d })}
