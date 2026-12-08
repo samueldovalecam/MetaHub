@@ -6,7 +6,8 @@ import { parseDateOnly, startOfToday } from '../lib/dates';
 import { formatIndicatorValue } from '../lib/format';
 import { getIndicatorPace, PaceStatus } from '../lib/indicatorStatus';
 import { GoalHelpModal } from './GoalHelpModal';
-import { MoreVertical, CirclePlus, ChevronRight, Calendar, Hash, Trash2, Edit2, AlignLeft, User, Flag, LifeBuoy } from 'lucide-react';
+import { TaskForm } from './TaskForm';
+import { MoreVertical, CirclePlus, ChevronRight, Trash2, Edit2, LifeBuoy } from 'lucide-react';
 
 const COR_BARRA: Record<PaceStatus, string> = {
   'sem-prazo': 'bg-blue-600',
@@ -83,8 +84,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     setIsAdding(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const salvarNovaTarefa = () => {
     if (newActionTitle.trim() && newActionResponsible.trim() && contribution && deadline) {
       onAddAction(indicator.id, newActionTitle, newActionResponsible, Number(contribution), deadline, newActionDesc || undefined);
       setNewActionTitle('');
@@ -299,54 +299,22 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
       {/* Adicionar tarefa */}
       <div className="px-2">
         {isAdding ? (
-          <form onSubmit={handleSubmit} className="mx-1 my-1 rounded-lg border border-gray-200 p-3 space-y-3 shadow-sm">
-            <input
-              type="text"
-              autoFocus
-              required
-              placeholder="O que vai fazer?"
-              className="w-full text-sm font-medium text-gray-900 placeholder-gray-400 focus:outline-none"
-              value={newActionTitle}
-              onChange={(e) => setNewActionTitle(e.target.value)}
+          <div className="mx-1">
+            <TaskForm
+              unit={indicator.unit}
+              submitLabel="Adicionar"
+              values={{ title: newActionTitle, description: newActionDesc, contribution, deadline, responsible: newActionResponsible }}
+              onChange={(v) => {
+                setNewActionTitle(v.title);
+                setNewActionDesc(v.description);
+                setContribution(v.contribution);
+                setDeadline(v.deadline);
+                setNewActionResponsible(v.responsible);
+              }}
+              onSubmit={salvarNovaTarefa}
+              onCancel={() => setIsAdding(false)}
             />
-            <div>
-              <label className="flex items-center gap-2">
-                <Hash className="w-4 h-4 text-gray-400 shrink-0" />
-                <input
-                  type="number"
-                  step="any"
-                  required
-                  placeholder={indicator.unit === 'currency' ? 'Quanto deve trazer? (R$)' : 'Quanto deve trazer?'}
-                  className="w-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none"
-                  value={contribution}
-                  onChange={(e) => setContribution(e.target.value)}
-                />
-              </label>
-              <p className="pl-6 mt-0.5 text-[11px] text-gray-400">Não sabe? Coloque um valor pequeno. Depois você vê se acertou.</p>
-            </div>
-            <label className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
-              <span className="text-sm text-gray-400 shrink-0">Até quando?</span>
-              <input type="date" required className="w-full text-sm text-gray-700 focus:outline-none" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-            </label>
-            <label className="flex items-center gap-2">
-              <User className="w-4 h-4 text-gray-400 shrink-0" />
-              <span className="text-sm text-gray-400 shrink-0">Quem faz?</span>
-              <input type="text" required placeholder="Nome" className="w-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none" value={newActionResponsible} onChange={(e) => setNewActionResponsible(e.target.value)} />
-            </label>
-            <label className="flex items-center gap-2">
-              <AlignLeft className="w-4 h-4 text-gray-400 shrink-0" />
-              <input type="text" placeholder="Detalhes (opcional)" className="w-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none" value={newActionDesc} onChange={(e) => setNewActionDesc(e.target.value)} />
-            </label>
-            <div className="flex justify-end gap-1 pt-1">
-              <button type="button" onClick={() => setIsAdding(false)} className="text-sm text-gray-600 px-3 py-1.5 rounded-full hover:bg-gray-100">
-                Cancelar
-              </button>
-              <button type="submit" className="text-sm font-medium text-blue-600 px-3 py-1.5 rounded-full hover:bg-blue-50">
-                Adicionar
-              </button>
-            </div>
-          </form>
+          </div>
         ) : (
           <button
             onClick={abrirNovaTarefa}

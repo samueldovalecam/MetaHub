@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { ActionItem, IndicatorUnit } from '../types';
 import { parseDateOnly, startOfToday } from '../lib/dates';
-import { Check, Calendar, Plus, Trash2, Hash, AlignLeft, User, X } from 'lucide-react';
+import { TaskForm } from './TaskForm';
+import { Check, Calendar, Plus, Trash2, X } from 'lucide-react';
 
 interface ActionItemProps {
   action: ActionItem;
@@ -101,8 +102,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
     setEditActionContribution(action.contribution.toString());
   };
 
-  const handleSaveEditAction = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveEditAction = () => {
     if (editActionTitle.trim() && editActionResponsible.trim() && editActionContribution) {
       onEditAction(
         action.id,
@@ -133,67 +133,51 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
     ? parseDateOnly(action.deadline) < startOfToday()
     : false;
 
-  const campo = 'w-full text-sm text-gray-700 placeholder-gray-400 bg-transparent focus:outline-none';
 
   // Modo edição: abre ao clicar no texto da tarefa (como nas listas de tarefas).
   if (isEditingAction) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-3 my-1 shadow-sm">
-        <form onSubmit={handleSaveEditAction} className="space-y-2.5">
-          <input
-            type="text"
-            autoFocus
-            required
-            placeholder="O que vai ser feito?"
-            className="w-full text-sm font-medium text-gray-900 placeholder-gray-400 focus:outline-none"
-            value={editActionTitle}
-            onChange={(e) => setEditActionTitle(e.target.value)}
-          />
-          <label className="flex items-center gap-2">
-            <AlignLeft className="w-4 h-4 text-gray-400 shrink-0" />
-            <input type="text" placeholder="Detalhes (opcional)" className={campo} value={editActionDesc} onChange={(e) => setEditActionDesc(e.target.value)} />
-          </label>
-          <label className="flex items-center gap-2">
-            <User className="w-4 h-4 text-gray-400 shrink-0" />
-            <input type="text" required placeholder="Quem faz?" className={campo} value={editActionResponsible} onChange={(e) => setEditActionResponsible(e.target.value)} />
-          </label>
-          <div className="flex gap-3">
-            <label className="flex items-center gap-2 flex-1 min-w-0">
-              <Hash className="w-4 h-4 text-gray-400 shrink-0" />
-              <input type="number" step="any" required placeholder="Quanto traz" className={campo} value={editActionContribution} onChange={(e) => setEditActionContribution(e.target.value)} />
-            </label>
-            <label className="flex items-center gap-2 flex-1 min-w-0">
-              <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
-              <input type="date" required className={`${campo} text-gray-600`} value={editActionDeadline} onChange={(e) => setEditActionDeadline(e.target.value)} />
-            </label>
-          </div>
-          <div className="flex items-center gap-1 pt-1">
-            <button
-              type="button"
-              onClick={() => onDeleteAction(action.id)}
-              className="p-1.5 rounded-full text-gray-500 hover:bg-red-50 hover:text-red-600"
-              title="Excluir tarefa"
-              aria-label="Excluir tarefa"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => { setIsEditingAction(false); setIsAddingSubTask(true); }}
-              className="text-xs text-gray-600 hover:bg-gray-100 rounded-full px-2.5 py-1.5 inline-flex items-center gap-1"
-            >
-              <Plus className="w-3.5 h-3.5" /> Etapa
-            </button>
-            <div className="ml-auto flex gap-1">
-              <button type="button" onClick={() => setIsEditingAction(false)} className="text-sm text-gray-600 px-3 py-1.5 rounded-full hover:bg-gray-100">
-                Cancelar
+      <div className="-mx-1">
+        <TaskForm
+          unit={unit}
+          submitLabel="Salvar"
+          values={{
+            title: editActionTitle,
+            description: editActionDesc,
+            contribution: editActionContribution,
+            deadline: editActionDeadline,
+            responsible: editActionResponsible,
+          }}
+          onChange={(v) => {
+            setEditActionTitle(v.title);
+            setEditActionDesc(v.description);
+            setEditActionContribution(v.contribution);
+            setEditActionDeadline(v.deadline);
+            setEditActionResponsible(v.responsible);
+          }}
+          onSubmit={handleSaveEditAction}
+          onCancel={() => setIsEditingAction(false)}
+          extraActions={
+            <>
+              <button
+                type="button"
+                onClick={() => onDeleteAction(action.id)}
+                className="p-1.5 rounded-full text-gray-500 hover:bg-red-50 hover:text-red-600"
+                title="Excluir tarefa"
+                aria-label="Excluir tarefa"
+              >
+                <Trash2 className="w-4 h-4" />
               </button>
-              <button type="submit" className="text-sm font-medium text-blue-600 px-3 py-1.5 rounded-full hover:bg-blue-50">
-                Salvar
+              <button
+                type="button"
+                onClick={() => { setIsEditingAction(false); setIsAddingSubTask(true); }}
+                className="text-xs text-gray-600 hover:bg-gray-100 rounded-full px-2.5 py-1.5 inline-flex items-center gap-1"
+              >
+                <Plus className="w-3.5 h-3.5" /> Etapa
               </button>
-            </div>
-          </div>
-        </form>
+            </>
+          }
+        />
       </div>
     );
   }
