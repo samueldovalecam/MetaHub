@@ -192,7 +192,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
       onClick: () => onToggleAction(indicator.id, atrasada.id),
     };
   } else if (realAbaixoDoPrevisto) {
-    proximo = { motivo: 'As tarefas trouxeram menos que o previsto.', label: 'Ver o que mudar', onClick: () => setShowHelp(true) };
+    // A frase de situação logo acima já explica; aqui fica só o botão.
+    proximo = { label: 'Ver o que mudar', onClick: () => setShowHelp(true) };
   } else if (isUnderPlanned) {
     proximo = { motivo: `As tarefas não bastam: faltam ${formatValue(missingPlanned)}.`, label: 'Anotar mais uma tarefa', onClick: abrirNovaTarefa };
   } else if (temAcoesConcluidas && (diasSemResultado === null || diasSemResultado >= 7)) {
@@ -351,6 +352,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                 <Flag className="w-3 h-3 shrink-0" />
                 {pace.status === 'vencido'
                   ? `Prazo acabou em ${dataPrazo}`
+                  : pace.daysLeft === undefined
+                  ? `Prazo: ${dataPrazo}`
                   : `Prazo: ${dataPrazo}${pace.prazoPelasTarefas ? ' (última tarefa)' : ''} · ${pace.daysLeft === 0 ? 'é hoje' : `daqui a ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`}`}
               </button>
             ) : null}
