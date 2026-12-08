@@ -341,7 +341,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                   ? `${pace.daysLeft === 0 ? 'Vence hoje' : `Faltam ${pace.daysLeft} dia${pace.daysLeft === 1 ? '' : 's'}`}. Clique para mudar.`
                   : 'Mudar o prazo'}
               >
-                {pace.status === 'vencido' ? `Prazo acabou: ${dataPrazo}` : `Prazo: ${dataPrazo}`}
+                {`Prazo: ${dataPrazo}`}
                 {pace.prazoPelasTarefas && <span className="block text-[11px] font-normal text-gray-500">pela última tarefa</span>}
               </button>
             ) : null}
