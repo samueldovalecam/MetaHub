@@ -126,7 +126,7 @@ function montarEmail(nome: string, indicadores: any[]) {
       <div style="border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:0 0 12px">
         <div style="font-size:16px;font-weight:700;color:#111827">${esc(ind.title)}</div>
         <div style="margin-top:4px;font-size:14px;color:#374151">
-          <b>${fmt(real, unit)}</b> de ${fmt(Number(ind.target_value), unit)}
+          <b>${fmt(real, unit)}</b> para ${fmt(Number(ind.target_value), unit)}
           ${r.prazo ? ` · <span style="color:${r.cor === VERMELHO ? VERMELHO : "#111827"}">Prazo: ${fmtData(r.prazo)}</span>` : ""}
         </div>
         <div style="margin-top:8px;font-size:13px;color:${r.cor};font-weight:600">${r.texto}</div>

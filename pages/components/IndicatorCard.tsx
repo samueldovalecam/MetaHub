@@ -272,10 +272,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               <span className="text-xl font-semibold" title="Ponto de partida + o que as tarefas feitas trouxeram">
                 {formatValue(numeroReal)}
               </span>
-              {/* Meta de reduzir: "de" sugeriria subir; mostra "→ meta" */}
-              <span className="text-gray-500">
-                {direcao < 0 ? ' → meta ' : ' de '}{formatValue(indicator.targetValue)}
-              </span>
+              {/* "R$ 5.000 para R$ 6.000": serve para subir e para reduzir */}
+              <span className="text-gray-500"> para {formatValue(indicator.targetValue)}</span>
             </div>
             {pace.prazo && (
               <span

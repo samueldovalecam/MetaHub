@@ -66,7 +66,7 @@ export const ConferirResultadoModal: React.FC<Props> = ({ indicator, onClose, on
           <>
             <p className="text-sm text-gray-700 leading-relaxed">
               Você fez todas as tarefas. Pelas tarefas, o número chegou em <b>{fmt(indicator.currentValue)}</b>
-              {' '}(meta: {fmt(indicator.targetValue)}).
+, e o objetivo era {fmt(indicator.targetValue)}.
             </p>
             <p className="mt-3 text-base font-semibold text-gray-900">O número de verdade chegou lá?</p>
             <div className="mt-5 grid grid-cols-2 gap-2">
@@ -97,7 +97,7 @@ export const ConferirResultadoModal: React.FC<Props> = ({ indicator, onClose, on
             <p className="text-sm text-gray-700">Acontece. Faça assim:</p>
             <ol className="mt-2 space-y-1.5 text-sm text-gray-700 list-decimal pl-5">
               <li>Abra cada tarefa feita e corrija quanto ela trouxe de verdade.</li>
-              <li>Pense no que deu errado no caminho.</li>
+              <li>Pense no que foi diferente entre o que você planejou e o que aconteceu de verdade.</li>
               <li>Anote uma nova tarefa para cobrir o que falta.</li>
             </ol>
             <div className="mt-5 grid grid-cols-2 gap-2">

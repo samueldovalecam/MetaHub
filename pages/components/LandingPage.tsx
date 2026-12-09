@@ -310,7 +310,7 @@ const TelaExemplo = ({ tela }: { tela: Variante['tela'] }) => (
                 <div className="mt-3 flex items-baseline justify-between gap-3">
                     <div className="text-sm text-gray-900">
                         <span className="text-xl font-semibold">{tela.atual}</span>
-                        <span className="text-gray-500"> de {tela.meta}</span>
+                        <span className="text-gray-500"> para {tela.meta}</span>
                     </div>
                     <span className="text-sm font-medium text-gray-900">Prazo: {dataExtenso(tela.tarefas[tela.tarefas.length - 1].ate)}</span>
                 </div>
