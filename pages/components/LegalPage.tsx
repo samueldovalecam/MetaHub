@@ -26,6 +26,7 @@ const Privacidade = () => (
         <li><strong>Cadastro:</strong> nome, e-mail, número de WhatsApp/celular e senha (guardada de forma criptografada).</li>
         <li><strong>Conteúdo que você cria:</strong> indicadores, metas, ações, subtarefas, responsáveis e prazos.</li>
         <li><strong>Pagamento:</strong> processado pela Stripe. Não recebemos nem guardamos os dados do seu cartão; guardamos apenas o status da assinatura.</li>
+        <li><strong>Origem do cadastro:</strong> se você chegou por um link de anúncio, guardamos de qual anúncio veio, junto com a sua conta, para saber quais anúncios funcionam.</li>
         <li><strong>Navegação:</strong> páginas visitadas e eventos (como o cadastro), por meio do Pixel da Meta, para medir e melhorar nossos anúncios. Só coletamos isso se você aceitar os cookies no aviso do site; se recusar, o Pixel não envia nada.</li>
       </ul>
     </Section>

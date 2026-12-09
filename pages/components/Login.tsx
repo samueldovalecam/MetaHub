@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckSquare, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { rastrear } from '../lib/pixel';
+import { origem } from '../lib/origem';
 
 interface LoginProps {
   onLogin?: (userData?: { email: string; phone?: string }) => void;
@@ -67,6 +68,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
             data: {
               full_name: fullName,
               phone: phone,
+              origem: origem(),
             },
           },
         });

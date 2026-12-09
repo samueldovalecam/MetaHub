@@ -2,6 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
+import { guardarOrigem } from './lib/origem';
+
+guardarOrigem();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
