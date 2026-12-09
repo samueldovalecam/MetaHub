@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckSquare, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
+import { rastrear } from '../lib/pixel';
 
 interface LoginProps {
   onLogin?: (userData?: { email: string; phone?: string }) => void;
@@ -70,9 +71,7 @@ export const Login: React.FC<LoginProps> = ({ initialMode = 'login' }) => {
           },
         });
         if (error) throw error;
-        if (typeof window !== 'undefined' && (window as any).fbq) {
-          (window as any).fbq('track', 'CompleteRegistration');
-        }
+        rastrear('CompleteRegistration');
         if (!data.session) {
           // Confirmação de e-mail ligada: a conta só entra depois de clicar no link.
           setInfo(`Cadastro feito! Enviamos um link de confirmação para ${email}. Abra o e-mail e clique no link para entrar (confira também o spam).`);

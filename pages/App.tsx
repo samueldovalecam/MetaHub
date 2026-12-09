@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { CookieBanner } from './components/CookieBanner';
 import { useAuth } from './context/AuthContext';
 import { Dashboard } from './Dashboard';
 import { Login } from './components/Login';
@@ -35,6 +36,7 @@ const LoginWrapper = ({ initialMode = 'login' }: { initialMode?: 'login' | 'regi
 const App = () => {
     return (
         <BrowserRouter>
+            <CookieBanner />
             <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginWrapper />} />

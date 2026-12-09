@@ -9,6 +9,7 @@ import { IndicatorCard } from './components/IndicatorCard';
 import { AccountSettings } from './components/AccountSettings';
 import { IndicatorModal, UpgradeModal, ConfirmModal } from './components/Modals';
 import { objetivoConcluido } from './lib/indicatorStatus';
+import { rastrear } from './lib/pixel';
 // Login import removed as routing handles it
 // import { INITIAL_INDICATORS, INITIAL_USER } from './constants'; // Removed initial data import
 import { INITIAL_USER, STRIPE_CHECKOUT_URL, STRIPE_PORTAL_URL } from './constants';
@@ -224,6 +225,8 @@ export const Dashboard = () => {
 
         if (data?.plan === 'basic') {
           setUser(prev => ({ ...prev, plan: 'basic' }));
+          // Anúncios: conta a assinatura do Pro (só envia se aceitou os cookies).
+          rastrear('Subscribe', { value: 29, currency: 'BRL', predicted_ltv: 29 * 6 });
           finish('Parabéns! Seu Plano Pro foi ativado com sucesso.');
           return;
         }
