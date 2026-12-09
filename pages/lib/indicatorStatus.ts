@@ -22,6 +22,39 @@ export const getPrazoEfetivo = (indicator: Indicator): { data: string; pelasTare
 
 const DIA = 24 * 60 * 60 * 1000;
 
+// PDCA (checar): tudo feito e meta batida pelas tarefas, mas o dono ainda não
+// conferiu se o resultado veio de verdade (ou fez outra tarefa depois de conferir).
+export const precisaConferirResultado = (indicator: Indicator, status: PaceStatus): boolean => {
+  const acoes = indicator.actions;
+  if (status !== 'batida' || acoes.length === 0 || !acoes.every(a => a.completed)) return false;
+  const ultimaFeita = acoes.reduce((m, a) => (a.completedAt && a.completedAt > m ? a.completedAt : m), '');
+  return !indicator.conferidoEm || (!!ultimaFeita && ultimaFeita > indicator.conferidoEm);
+};
+
+// As tarefas pendentes, somadas ao que já foi feito, não chegam na meta.
+export const tarefasNaoBastam = (indicator: Indicator): boolean => {
+  const direcao = indicator.targetValue >= indicator.initialValue ? 1 : -1;
+  const pendente = indicator.actions.filter(a => !a.completed).reduce((s, a) => s + a.contribution, 0);
+  return (indicator.targetValue - indicator.currentValue - pendente) * direcao > 0;
+};
+
+// Cor da situação, igual à frase do cartão (usada no menu lateral).
+export type CorSituacao = 'verde' | 'amarelo' | 'vermelho' | 'azul' | 'cinza';
+export const corSituacao = (indicator: Indicator): CorSituacao => {
+  const { status } = getIndicatorPace(indicator);
+  if (status === 'batida') return precisaConferirResultado(indicator, status) ? 'azul' : 'verde';
+  if (status === 'vencido') return 'vermelho';
+  if (status === 'abaixo') return 'amarelo';
+  if (status === 'no-ritmo') return tarefasNaoBastam(indicator) ? 'amarelo' : 'verde';
+  return 'cinza';
+};
+
+// Concluído: meta batida e resultado já conferido.
+export const objetivoConcluido = (indicator: Indicator): boolean => {
+  const { status } = getIndicatorPace(indicator);
+  return status === 'batida' && !precisaConferirResultado(indicator, status);
+};
+
 // Calcula se o indicador está no ritmo para bater a meta no prazo.
 // Funciona para metas de aumentar (faturamento) e de reduzir (custos):
 // o progresso é medido na direção da meta.

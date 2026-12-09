@@ -46,6 +46,8 @@ export interface Indicator {
   startDate: string; // Data de criação do indicador (AAAA-MM-DD)
   measurements: Measurement[]; // Mais recente primeiro
   actions: ActionItem[];
+  // Quando o dono conferiu o resultado depois de fazer todas as tarefas (PDCA: checar).
+  conferidoEm?: string;
 }
 
 export interface UserProfile {

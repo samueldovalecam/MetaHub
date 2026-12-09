@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { EmptyBoard } from './components/EmptyBoard';
+import { parseDateOnly, startOfToday } from './lib/dates';
 import { TemplateAction } from './lib/templates';
 import { buildTemplateActions } from './lib/templateActions';
 import { Sidebar } from './components/Sidebar';
@@ -91,6 +92,7 @@ export const Dashboard = () => {
         targetValue: Number(ind.target_value),
         targetDate: undefined, // o prazo é sempre a data da última tarefa
         startDate: (ind.created_at || new Date().toISOString()).slice(0, 10),
+        conferidoEm: ind.resultado_conferido_em || undefined,
         measurements: (ind.measurements || [])
           .map((m: any) => ({
             id: m.id,
@@ -393,6 +395,27 @@ export const Dashboard = () => {
     }
   };
 
+  const hojeMs = startOfToday().getTime();
+  const totalAtrasadas = indicators.reduce(
+    (n, ind) => n + ind.actions.filter(a => !a.completed && a.deadline && parseDateOnly(a.deadline).getTime() < hojeMs).length,
+    0,
+  );
+
+  // PDCA (checar): o dono confirmou que conferiu o resultado depois de fazer tudo.
+  const handleConfirmarResultado = async (indicatorId: string) => {
+    const { error } = await supabase
+      .from('indicators')
+      .update({ resultado_conferido_em: new Date().toISOString() })
+      .eq('id', indicatorId);
+    if (error) {
+      console.error('Error confirming result:', error);
+      alert('Não foi possível salvar. Tente de novo.');
+      return false;
+    }
+    await fetchIndicators();
+    return true;
+  };
+
   const handleToggleAction = async (indicatorId: string, actionId: string) => {
     const indicator = indicators.find(i => i.id === indicatorId);
     const action = indicator?.actions.find(a => a.id === actionId);
@@ -607,9 +630,15 @@ export const Dashboard = () => {
               <Menu className="w-6 h-6" />
             </button>
             <h1 className="text-xl font-medium text-gray-700">
-              {currentView === 'account' ? 'Minha Conta' : 'Meus objetivos'}
+              {currentView === 'account' ? 'Minha conta' : 'Meus objetivos'}
             </h1>
           </div>
+          {/* Resumo: só aparece quando tem tarefa atrasada */}
+          {currentView === 'board' && totalAtrasadas > 0 && (
+            <span className="text-sm font-medium text-red-600">
+              {totalAtrasadas === 1 ? '1 tarefa atrasada' : `${totalAtrasadas} tarefas atrasadas`}
+            </span>
+          )}
         </header>
 
         {/* Content Area */}
@@ -638,6 +667,7 @@ export const Dashboard = () => {
                     onDeleteAction={handleDeleteAction}
                     onDeleteSubTask={handleDeleteSubTask}
                     userName={user.name}
+                    onConfirmarResultado={handleConfirmarResultado}
                   />
                 ))}
 

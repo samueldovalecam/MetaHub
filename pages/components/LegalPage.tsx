@@ -90,8 +90,8 @@ const Termos = () => (
     </Section>
     <Section title="3. Planos e pagamento">
       <ul className="list-disc pl-6 space-y-1">
-        <li><strong>Plano Grátis:</strong> até 2 indicadores, sem custo.</li>
-        <li><strong>Plano Pro:</strong> indicadores ilimitados, por R$ 29,00 por mês por empresa, cobrados de forma recorrente pela Stripe. Quem assinou antes de 01/12/2026 mantém o valor contratado.</li>
+        <li><strong>Plano Grátis:</strong> até 2 objetivos, sem custo.</li>
+        <li><strong>Plano Pro:</strong> objetivos ilimitados, por R$ 29,00 por mês por conta, cobrados de forma recorrente pela Stripe. Quem assinou antes de 01/12/2026 mantém o valor contratado.</li>
         <li>Você pode cancelar a assinatura quando quiser; o acesso Pro vale até o fim do período já pago.</li>
         <li>Nas contratações online, você pode desistir em até 7 dias da assinatura e receber o valor de volta (art. 49 do Código de Defesa do Consumidor).</li>
         <li>Avisaremos com antecedência qualquer mudança de preço.</li>

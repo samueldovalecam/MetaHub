@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Check, Flag, AlertCircle, LifeBuoy } from 'lucide-react';
+import { ArrowRight, Check, Flag, LifeBuoy, CirclePlus, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 // Página de entrada (destino dos anúncios). Público: dono de negócio de qualquer
@@ -170,13 +170,8 @@ export const LandingPage = () => {
                         titulo="Avisa quando o que você anotou não basta"
                         texto="Cada tarefa tem quanto deve trazer. Se a soma não chega na meta, o Supgest te avisa na hora, antes de o mês acabar."
                     >
-                        <div className="rounded-xl bg-stone-900 text-white p-4 max-w-sm text-sm shadow-sm">
-                            <div className="flex items-center gap-2 font-semibold text-amber-300">
-                                <AlertCircle className="w-4 h-4" /> Atenção
-                            </div>
-                            <p className="mt-1 text-stone-200">
-                                Ainda faltam R$ 8.000 em tarefas para chegar na meta. Anote mais alguma coisa para fazer.
-                            </p>
+                        <div className="max-w-sm">
+                            <Selo cor="ambar" texto="As tarefas anotadas não bastam para chegar na meta." />
                         </div>
                     </Recurso>
 
@@ -221,7 +216,7 @@ export const LandingPage = () => {
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
                     <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-center">Quanto custa</h2>
                     <p className="mt-4 text-stone-600 max-w-xl mx-auto text-center">
-                        Comece de graça. Um preço só para o seu negócio, não importa quantas pessoas usem.
+                        Comece de graça. Assine só se quiser cuidar de mais objetivos.
                     </p>
                     <div className="mt-10 grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
                         <Plano
@@ -237,7 +232,7 @@ export const LandingPage = () => {
                             nome="Pro"
                             preco="R$ 29"
                             descricao="Para cuidar do negócio inteiro"
-                            itens={['Objetivos sem limite', 'Tudo do plano Grátis', 'Um preço só para o negócio todo', 'Cancele quando quiser, sem multa']}
+                            itens={['Objetivos sem limite', 'Tudo do plano Grátis', 'Cancele quando quiser, sem multa']}
                             botao="Começar grátis e assinar depois"
                             onClick={cadastrar}
                         />
@@ -309,44 +304,58 @@ const TelaExemplo = ({ tela }: { tela: Variante['tela'] }) => (
                 <span className="w-2.5 h-2.5 rounded-full bg-stone-300" />
                 <span className="ml-3 text-xs text-stone-500">Meus objetivos</span>
             </div>
-            <div className="p-5 sm:p-6">
-                <div className="font-semibold text-lg">Faturamento do mês</div>
-                <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
-                    <Numero rotulo="Atual" valor={tela.atual} />
-                    <Numero rotulo="Meta" valor={tela.meta} cor="text-blue-700" />
-                    <Numero rotulo="Falta" valor={tela.falta} destaque />
+            {/* Igual ao cartão do app: número e prazo, barra, frase colorida e tarefas */}
+            <div className="p-5 sm:p-6 font-sans">
+                <div className="text-lg font-medium text-gray-900">Faturamento do mês</div>
+                <div className="mt-3 flex items-baseline justify-between gap-3">
+                    <div className="text-sm text-gray-900">
+                        <span className="text-xl font-semibold">{tela.atual}</span>
+                        <span className="text-gray-500"> de {tela.meta}</span>
+                    </div>
+                    <span className="text-sm font-medium text-gray-900">Prazo: {dataExtenso(tela.tarefas[tela.tarefas.length - 1].ate)}</span>
                 </div>
-                <div className="mt-4 h-2 rounded-full bg-stone-100 overflow-hidden">
+                <div className="mt-2 h-1 rounded-full bg-gray-100 overflow-hidden">
                     <div className="h-full bg-blue-600 rounded-full" style={{ width: `${Math.round(tela.progresso * 100)}%` }} />
                 </div>
-                <div className="mt-3">
-                    <Selo cor="verde" texto="Indo bem · 12 dias restantes" />
+                <p className="mt-2 rounded-md px-2 py-1 text-xs bg-green-50 text-green-700">
+                    Dentro do plano: as tarefas planejadas trazem o resultado esperado
+                </p>
+                <div className="mt-3 flex items-center gap-3 px-1 py-2 text-sm font-medium text-blue-600">
+                    <CirclePlus className="w-5 h-5" strokeWidth={1.75} /> Adicionar tarefa
                 </div>
-                <ul className="mt-5 divide-y divide-stone-100">
-                    {tela.tarefas.map(t => (
-                        <li key={t.titulo} className="py-3 flex items-start gap-3">
-                            <span className={`mt-0.5 w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center ${t.feita ? 'bg-blue-600 border-blue-600' : 'border-stone-300'}`}>
-                                {t.feita && <Check className="w-3 h-3 text-white" strokeWidth={3} />}
-                            </span>
+                <ul>
+                    {tela.tarefas.filter(t => !t.feita).map(t => (
+                        <li key={t.titulo} className="py-2 flex items-start gap-3 px-1">
+                            <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full border-2 border-gray-400" />
                             <div className="flex-1 min-w-0">
-                                <div className={`text-sm font-medium ${t.feita ? 'text-stone-400 line-through' : 'text-stone-800'}`}>{t.titulo}</div>
-                                <div className="text-xs text-stone-500 mt-0.5">{t.quem} · até {t.ate}</div>
+                                <div className="flex items-start justify-between gap-2">
+                                    <span className="text-sm text-gray-900">{t.titulo}</span>
+                                    <span className="text-xs font-medium text-[#0B57D0] whitespace-nowrap mt-0.5">+{t.valor}</span>
+                                </div>
+                                <div className="mt-1 flex items-center gap-2">
+                                    <span className="inline-flex items-center gap-1 rounded-full border border-gray-300 px-2 py-0.5 text-xs text-gray-700">
+                                        <CalendarIcon className="w-3 h-3" /> {dataExtenso(t.ate)}
+                                    </span>
+                                    <span className="text-xs text-gray-500">{t.quem}</span>
+                                </div>
                             </div>
-                            <span className="text-xs font-medium text-green-700 bg-green-50 px-2 py-0.5 rounded">{t.valor}</span>
                         </li>
                     ))}
                 </ul>
+                <div className="mt-2 border-t border-gray-100 pt-2 flex items-center gap-2 px-1 text-sm text-gray-600">
+                    <ChevronRight className="w-4 h-4" /> Feitas ({tela.tarefas.filter(t => t.feita).length})
+                </div>
             </div>
         </div>
     </div>
 );
 
-const Numero = ({ rotulo, valor, cor = 'text-stone-900', destaque = false }: { rotulo: string; valor: string; cor?: string; destaque?: boolean }) => (
-    <div className={`rounded-lg p-2.5 ${destaque ? 'bg-blue-50' : 'bg-stone-50'}`}>
-        <div className="text-stone-500">{rotulo}</div>
-        <div className={`mt-0.5 font-semibold ${destaque ? 'text-blue-800' : cor}`}>{valor}</div>
-    </div>
-);
+// "18/12" -> "18 de dez", como o app mostra.
+const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const dataExtenso = (ddmm: string) => {
+    const [d, m] = ddmm.split('/').map(Number);
+    return `${d} de ${MESES_CURTOS[m - 1]}`;
+};
 
 const Selo = ({ cor, texto }: { cor: 'verde' | 'ambar'; texto: string }) => (
     <div className={`inline-flex items-center gap-2 text-xs font-medium px-2.5 py-1.5 rounded-lg ${cor === 'verde' ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-900'}`}>

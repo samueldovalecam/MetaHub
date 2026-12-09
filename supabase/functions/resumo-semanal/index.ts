@@ -29,9 +29,11 @@ const dataMs = (iso: string) => {
   const [a, m, d] = iso.slice(0, 10).split("-").map(Number);
   return Date.UTC(a, m - 1, d);
 };
+// "20/12" ou, quando não é deste ano, "20/12/2027" (para não confundir).
 const fmtData = (iso: string) => {
   const [a, m, d] = iso.slice(0, 10).split("-");
-  return `${d}/${m}`;
+  const anoAtual = String(new Date(hojeBR()).getUTCFullYear());
+  return a === anoAtual ? `${d}/${m}` : `${d}/${m}/${a}`;
 };
 const fmt = (v: number, unit: Unit) => {
   if (unit === "currency") return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
@@ -44,6 +46,7 @@ const esc = (s: string) =>
 const VERDE = "#15803d";
 const AMARELO = "#b45309";
 const VERMELHO = "#b91c1c";
+const AZUL = "#1d4ed8";
 
 // Mesma regra e mesmas frases do cartão no app (components/IndicatorCard.tsx e
 // lib/indicatorStatus.ts): o prazo é a data da última tarefa e o ritmo segue o
@@ -56,7 +59,15 @@ function situacao(ind: any, estimado: number, hoje: number) {
   const direcao = total >= 0 ? 1 : -1;
   const acoes = ind.actions ?? [];
   const progresso = total === 0 ? 1 : (estimado - inicial) / total;
-  if (progresso >= 1) return { texto: "Meta batida!", cor: VERDE, prazo: null as string | null };
+  if (progresso >= 1) {
+    // Como no app: tudo feito e ainda não conferido -> pede para conferir o resultado.
+    const todasFeitas = acoes.length > 0 && acoes.every((a: any) => a.completed);
+    const ultimaFeita = acoes.reduce((m: string, a: any) => (a.completed_at && a.completed_at > m ? a.completed_at : m), "");
+    const conferido = ind.resultado_conferido_em && !(ultimaFeita && ultimaFeita > ind.resultado_conferido_em);
+    return todasFeitas && !conferido
+      ? { texto: "Você fez todas as tarefas! Confira no Supgest se o resultado veio de verdade.", cor: AZUL, prazo: null as string | null }
+      : { texto: "Meta batida!", cor: VERDE, prazo: null as string | null };
+  }
 
   const datas = acoes.map((a: any) => a.deadline).filter(Boolean).sort();
   if (!datas.length) return { texto: "Ainda sem tarefas anotadas.", cor: AMARELO, prazo: null };

@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { ActionItem, IndicatorUnit } from '../types';
-import { parseDateOnly, startOfToday } from '../lib/dates';
+import { parseDateOnly, startOfToday, formatarData } from '../lib/dates';
 import { TaskForm } from './TaskForm';
 import { DateChip } from './DatePicker';
 import { Check, Calendar, Plus, Trash2, X } from 'lucide-react';
@@ -35,7 +35,12 @@ const Bolinha: React.FC<{ feita: boolean; pequena?: boolean; onClick: () => void
   </button>
 );
 
-const fmtData = (d: string) => parseDateOnly(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '');
+const fmtData = (d: string) => formatarData(d);
+// completed_at é data e hora (UTC): converte para o dia local antes de formatar.
+const fmtDataHora = (iso: string) => {
+  const d = new Date(iso);
+  return formatarData(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+};
 
 export const ActionItemComponent: React.FC<ActionItemProps> = ({
   action,
@@ -142,6 +147,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
         <TaskForm
           unit={unit}
           submitLabel="Salvar"
+          feita={action.completed}
           values={{
             title: editActionTitle,
             description: editActionDesc,
@@ -224,7 +230,7 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
             )}
             {action.completed && action.completedAt && (
               <span className="text-xs text-gray-400">
-                Feita em {new Date(action.completedAt).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')}
+                Feita em {fmtDataHora(action.completedAt)}
               </span>
             )}
             {action.responsible && (

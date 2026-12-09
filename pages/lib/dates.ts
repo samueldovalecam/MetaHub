@@ -8,6 +8,16 @@ export const parseDateOnly = (value: string): Date => {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 };
 
+// Data curta para mostrar na tela: "12 de dez" ou "dom, 12 de dez".
+// Quando não é deste ano, mostra o ano ("12 de dez de 2027") para não confundir.
+export const formatarData = (value: string, comDiaDaSemana = false): string => {
+  const d = parseDateOnly(value);
+  const opcoes: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
+  if (comDiaDaSemana) opcoes.weekday = 'short';
+  if (d.getFullYear() !== new Date().getFullYear()) opcoes.year = 'numeric';
+  return d.toLocaleDateString('pt-BR', opcoes).replace(/\./g, '');
+};
+
 // Meia-noite de hoje, no fuso local.
 export const startOfToday = (): Date => {
   const now = new Date();

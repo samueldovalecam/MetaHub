@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { UserProfile, PlanType } from '../types';
-import { CheckCircle2, XCircle, Zap, Loader2, MessageCircle, Mail } from 'lucide-react';
+import { CheckCircle2, Zap, Loader2, Mail } from 'lucide-react';
 
 interface AccountSettingsProps {
   user: UserProfile;
@@ -53,7 +53,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
       <h2 className="text-2xl font-semibold text-gray-800 mb-6">Minha Conta</h2>
 
       <form onSubmit={handleSave} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-        <h3 className="text-lg font-medium text-gray-700 mb-4">Dados Cadastrais</h3>
+        <h3 className="text-lg font-medium text-gray-700 mb-4">Seus dados</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label htmlFor="conta-nome" className="block text-sm font-medium text-gray-500 mb-1">Nome</label>
@@ -125,19 +125,9 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
             <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${user.weeklySummary ? 'translate-x-6' : 'translate-x-1'}`} />
           </button>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 shrink-0 bg-green-100 rounded-full flex items-center justify-center text-green-600">
-            <MessageCircle className="w-5 h-5" />
-          </div>
-          <div className="flex-1">
-            <h4 className="font-medium text-gray-800">Resumo de pendências e atrasos no WhatsApp</h4>
-            <p className="text-sm text-gray-500">Estamos preparando este recurso para o Plano Pro. Avisaremos quando estiver disponível.</p>
-          </div>
-          <span className="shrink-0 px-2 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-full">Em breve</span>
-        </div>
       </div>
 
-      <h3 className="text-lg font-medium text-gray-700 mb-4">Planos e Assinaturas</h3>
+      <h3 className="text-lg font-medium text-gray-700 mb-4">Plano</h3>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Free Plan */}
@@ -167,23 +157,18 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
               <div className="mr-3 mt-0.5 text-blue-500"><CheckCircle2 className="w-4 h-4" /></div>
               <span>Tarefas sem limite</span>
             </li>
-            <li className="flex items-start text-sm text-gray-400">
-              <div className="mr-3 mt-0.5 text-red-400"><XCircle className="w-4 h-4" /></div>
-              <span>Sem notificações via WhatsApp</span>
+            <li className="flex items-start text-sm text-gray-600">
+              <div className="mr-3 mt-0.5 text-blue-500"><CheckCircle2 className="w-4 h-4" /></div>
+              <span>Resumo toda segunda no e-mail</span>
             </li>
           </ul>
 
-          <button
-            type="button"
-            disabled={!isPro}
-            onClick={() => onUpdatePlan('free')}
-            className={`mt-8 w-full py-2 rounded-lg font-medium transition-colors ${!isPro
-              ? 'bg-blue-100 text-blue-700 cursor-default'
-              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-          >
-            {!isPro ? 'Plano Atual' : 'Cancelar assinatura'}
-          </button>
+          {/* No Pro, cancelar fica em "Gerenciar assinatura", logo abaixo. */}
+          {!isPro && (
+            <div className="mt-8 w-full py-2 rounded-lg font-medium text-center bg-blue-100 text-blue-700">
+              Plano atual
+            </div>
+          )}
 
           {user.plan === 'free' && indicatorCount > 2 && (
             <div className="mt-4 p-3 bg-amber-50 text-amber-700 text-xs rounded-lg border border-amber-100">
@@ -214,16 +199,11 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
             <p className="text-gray-500 text-sm mt-1">Para cuidar do negócio inteiro</p>
           </div>
           <div className="text-3xl font-bold text-gray-900 mb-6">R$ 29<span className="text-sm font-normal text-gray-500">/mês</span></div>
-          <p className="-mt-4 mb-6 text-xs text-gray-500">Preço único por empresa, sem cobrança por usuário.</p>
 
           <ul className="space-y-3">
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-green-500"><CheckCircle2 className="w-4 h-4" /></div>
               <span><strong>Objetivos sem limite</strong></span>
-            </li>
-            <li className="flex items-start text-sm text-gray-600">
-              <div className="mr-3 mt-0.5 text-green-500"><CheckCircle2 className="w-4 h-4" /></div>
-              <span>Notificações via WhatsApp (em breve)</span>
             </li>
             <li className="flex items-start text-sm text-gray-600">
               <div className="mr-3 mt-0.5 text-blue-500"><CheckCircle2 className="w-4 h-4" /></div>
@@ -235,7 +215,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
             ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
             : 'bg-gray-800 text-white hover:bg-gray-900'
             }`}>
-            {user.plan === 'basic' ? 'Plano Atual' : 'Assinar Pro'}
+            {user.plan === 'basic' ? 'Plano atual' : 'Assinar Pro'}
           </button>
         </div>
       </div>

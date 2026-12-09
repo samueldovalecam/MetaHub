@@ -23,6 +23,7 @@ interface TaskFormProps {
   unit: IndicatorUnit;
   submitLabel: string;
   extraActions?: React.ReactNode; // ex.: excluir, + Etapa (na edição)
+  feita?: boolean; // editando tarefa já feita
 }
 
 const chip = (vazio: boolean, erro: boolean) =>
@@ -30,13 +31,14 @@ const chip = (vazio: boolean, erro: boolean) =>
     erro ? 'border-red-400 text-red-600' : vazio ? 'border-gray-300 text-gray-500 hover:bg-gray-50' : 'border-gray-300 text-gray-800 hover:bg-gray-50'
   }`;
 
-export const TaskForm: React.FC<TaskFormProps> = ({ values, onChange, onSubmit, onCancel, unit, submitLabel, extraActions }) => {
+export const TaskForm: React.FC<TaskFormProps> = ({ values, onChange, onSubmit, onCancel, unit, submitLabel, extraActions, feita }) => {
   const [tentou, setTentou] = useState(false);
   const set = (k: keyof TaskFormValues) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...values, [k]: e.target.value });
 
+  const pesoZero = values.contribution !== '' && Number(values.contribution) === 0;
   const falta = {
     title: !values.title.trim(),
-    contribution: values.contribution === '',
+    contribution: values.contribution === '' || pesoZero, // peso zero não ajuda a meta
     deadline: !values.deadline,
     responsible: !values.responsible.trim(),
   };
@@ -48,7 +50,9 @@ export const TaskForm: React.FC<TaskFormProps> = ({ values, onChange, onSubmit, 
     if (valido) onSubmit();
   };
 
-  const largura = (texto: string, min: number) => `${Math.max(texto.length, min) + 1}ch`;
+  // Tarefa feita: o valor passa a ser "quanto trouxe" e pode ser corrigido.
+  const rotuloValor = feita ? 'Quanto trouxe?' : 'Quanto traz?';
+  const largura =(texto: string, min: number) => `${Math.max(texto.length, min) + 1}ch`;
 
   return (
     <form onSubmit={enviar} className="rounded-lg bg-white px-2 py-2 my-1">
@@ -87,15 +91,19 @@ export const TaskForm: React.FC<TaskFormProps> = ({ values, onChange, onSubmit, 
           className={tentou && falta.deadline ? 'border-red-400 text-red-600' : undefined}
         />
 
-        <label className={chip(values.contribution === '', tentou && falta.contribution)} title="Quanto esta tarefa deve trazer? Não sabe? Coloque um valor pequeno.">
+        <label
+          className={chip(values.contribution === '', tentou && falta.contribution)}
+          title={feita ? 'Quanto esta tarefa trouxe de verdade? Corrija se veio diferente do previsto.' : 'Quanto esta tarefa deve trazer? Não sabe? Coloque um valor pequeno.'}
+        >
+          {feita && values.contribution !== '' && <span className="shrink-0 text-gray-500">Trouxe</span>}
           {unit === 'currency' && <span className="shrink-0">R$</span>}
           <input
             type="number"
             step="any"
-            placeholder="Quanto traz?"
-            aria-label="Quanto deve trazer?"
+            placeholder={rotuloValor}
+            aria-label={feita ? 'Quanto trouxe?' : 'Quanto deve trazer?'}
             className="bg-transparent focus:outline-none placeholder-current [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-            style={{ width: largura(values.contribution || 'Quanto traz?', 2) }}
+            style={{ width: largura(values.contribution || rotuloValor, 2) }}
             value={values.contribution}
             onChange={set('contribution')}
           />
@@ -117,7 +125,11 @@ export const TaskForm: React.FC<TaskFormProps> = ({ values, onChange, onSubmit, 
       </div>
 
       {tentou && !valido && (
-        <p className="pl-8 mt-2 text-xs text-red-600">Preencha o que está em vermelho.</p>
+        <p className="pl-8 mt-2 text-xs text-red-600">
+          {pesoZero && !falta.title && !falta.deadline && !falta.responsible
+            ? 'A tarefa precisa trazer algum valor (não pode ser zero).'
+            : 'Preencha o que está em vermelho.'}
+        </p>
       )}
 
       <div className="flex items-center gap-1 mt-3">

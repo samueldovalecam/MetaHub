@@ -22,6 +22,11 @@ export const buildTemplateActions = (
   responsavel?: string,
 ) => {
   const gap = targetValue - startValue;
+  // Tarefa com peso zero não ajuda a meta: com uma distância pequena, as fatias
+  // que arredondam para zero ficam de fora (a última fica com o resto).
+  actions = actions.filter((a, i) => i === actions.length - 1 || arredondar(gap * a.share, unit) !== 0);
+  const somaAntes = actions.slice(0, -1).reduce((s, a) => s + arredondar(gap * a.share, unit), 0);
+  if (actions.length > 1 && arredondar(gap - somaAntes, unit) === 0) actions = actions.slice(0, -1);
   const hoje = startOfToday();
   const fim = targetDate ? parseDateOnly(targetDate) : null;
   const diasTotais = fim ? Math.max(Math.round((fim.getTime() - hoje.getTime()) / 86400000), actions.length) : actions.length * 7;

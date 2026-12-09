@@ -44,15 +44,11 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, onU
 
         <div className="p-6">
           <div className="mb-6">
-            <h4 className="font-semibold text-gray-800 mb-2">Plano Pro - R$ 29/mês por empresa</h4>
+            <h4 className="font-semibold text-gray-800 mb-2">Plano Pro - R$ 29/mês</h4>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-500" />
                 <span>Objetivos sem limite</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-green-500" />
-                <span>Notificações via WhatsApp (em breve)</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-500" />
@@ -147,9 +143,12 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
 
   if (!isOpen) return null;
 
+  // Meta igual ao ponto de partida já nasce "batida": não deixa salvar.
+  const metaIgual = currentValue !== '' && targetValue !== '' && Number(currentValue) === Number(targetValue);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (title && currentValue && targetValue) {
+    if (title && currentValue && targetValue && !metaIgual) {
       onSave({
         title,
         description,
@@ -241,7 +240,7 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Descrição (Opcional)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Detalhes (opcional)</label>
             <input
               type="text"
               value={description}
@@ -308,31 +307,20 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
           </div>
 
 
-          {initialData && (
+          {initialData && !metaIgual && (
             <p className="text-xs text-gray-500 -mt-1">
-              O ponto de partida é o número do começo. Ele sobe sozinho conforme você marca as tarefas como feitas.
+              O ponto de partida é o número do começo. Se o número caiu (um mês mais fraco, por exemplo), ajuste aqui.
             </p>
           )}
 
-          {currentValue && targetValue && (
-            <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-sm">
-              <div className="flex justify-between text-gray-600">
-                <span>Falta:</span>
-                <span className="font-semibold text-gray-900">
-                  {Number(Number(targetValue) - Number(currentValue)).toLocaleString('pt-BR', {
-                    style: unit === 'currency' ? 'currency' : 'decimal',
-                    currency: 'BRL',
-                    maximumFractionDigits: 2
-                  })}
-                  {unit === 'percent' ? '%' : ''}
-                </span>
-              </div>
-            </div>
+          {metaIgual && (
+            <p className="text-xs text-red-600 -mt-1">A meta precisa ser diferente de quanto é hoje.</p>
           )}
 
           <button
             type="submit"
-            className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition-colors"
+            disabled={metaIgual}
+            className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {initialData ? 'Salvar alterações' : 'Criar objetivo'}
           </button>

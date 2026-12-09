@@ -1,6 +1,15 @@
 
 import React, { useState } from 'react';
 import { Indicator, PlanType } from '../types';
+import { corSituacao, objetivoConcluido, CorSituacao } from '../lib/indicatorStatus';
+
+const COR: Record<CorSituacao, string> = {
+  verde: 'bg-green-500',
+  amarelo: 'bg-amber-500',
+  vermelho: 'bg-red-500',
+  azul: 'bg-blue-500',
+  cinza: 'bg-gray-300',
+};
 import {
   ChevronDown,
   ChevronUp,
@@ -30,8 +39,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [isListsExpanded, setIsListsExpanded] = useState(true);
 
-  // Basic plan logic check
-  const canAdd = userPlan === 'basic' || (userPlan === 'free' && indicators.length < 1);
+  // Concluído (meta batida e conferida) sai do menu; continua no quadro.
+  const abertos = indicators.filter(ind => !objetivoConcluido(ind));
 
   const handleAddClick = () => {
     onOpenCreateModal();
@@ -60,23 +69,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {isListsExpanded && (
             <div className="mt-1 space-y-0.5">
-              {indicators.map(ind => (
-                <button
-                  key={ind.id}
-                  onClick={() => {
-                    onNavigate('board');
-                    onSelectIndicator(ind.id);
-                  }}
-                  className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-r-full mr-2 transition-colors text-left pl-6 ${currentView === 'board' && activeIndicatorId === ind.id
-                    ? 'bg-blue-50 text-blue-700 font-medium'
-                    : 'text-gray-600 hover:bg-gray-100'
-                    }`}
-                >
-                  <div className={`w-3 h-3 rounded bg-gray-300 ${currentView === 'board' && activeIndicatorId === ind.id ? 'bg-blue-500' : ''}`} />
-                  <span className="truncate">{ind.title}</span>
-                  <span className="ml-auto text-xs text-gray-400">{ind.actions.length || ''}</span>
-                </button>
-              ))}
+              {/* Só os objetivos em andamento; a bolinha tem a cor da situação do cartão */}
+              {abertos.map(ind => {
+                const pendentes = ind.actions.filter(a => !a.completed).length;
+                return (
+                  <button
+                    key={ind.id}
+                    onClick={() => {
+                      onNavigate('board');
+                      onSelectIndicator(ind.id);
+                    }}
+                    className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-r-full mr-2 transition-colors text-left pl-6 ${currentView === 'board' && activeIndicatorId === ind.id
+                      ? 'bg-blue-50 text-blue-700 font-medium'
+                      : 'text-gray-600 hover:bg-gray-100'
+                      }`}
+                  >
+                    <span className={`w-2.5 h-2.5 shrink-0 rounded-full ${COR[corSituacao(ind)]}`} />
+                    <span className="truncate">{ind.title}</span>
+                    {pendentes > 0 && (
+                      <span className="ml-auto text-xs text-gray-400" title={`${pendentes} tarefa${pendentes === 1 ? '' : 's'} por fazer`}>
+                        {pendentes}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+              {abertos.length === 0 && indicators.length > 0 && (
+                <p className="px-6 py-2 text-xs text-gray-400">Todos os objetivos foram concluídos.</p>
+              )}
 
               {/* Add New Indicator Button */}
               <button

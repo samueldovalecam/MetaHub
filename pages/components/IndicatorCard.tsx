@@ -2,12 +2,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Indicator } from '../types';
 import { ActionItemComponent } from './ActionItemComponent';
-import { parseDateOnly, startOfToday } from '../lib/dates';
+import { parseDateOnly, startOfToday, formatarData } from '../lib/dates';
+import { ConferirResultadoModal } from './ConferirResultadoModal';
 import { formatIndicatorValue } from '../lib/format';
-import { getIndicatorPace, PaceStatus } from '../lib/indicatorStatus';
+import { getIndicatorPace, PaceStatus, precisaConferirResultado } from '../lib/indicatorStatus';
 import { GoalHelpModal } from './GoalHelpModal';
 import { TaskForm } from './TaskForm';
-import { MoreVertical, CirclePlus, ChevronRight, Trash2, Edit2, LifeBuoy } from 'lucide-react';
+import { MoreVertical, CirclePlus, ChevronRight, Trash2, Edit2 } from 'lucide-react';
 
 const COR_BARRA: Record<PaceStatus, string> = {
   'sem-prazo': 'bg-blue-600',
@@ -38,6 +39,7 @@ interface IndicatorCardProps {
   onDeleteAction: (indicatorId: string, actionId: string) => void;
   onDeleteSubTask: (indicatorId: string, actionId: string, subTaskId: string) => void;
   userName?: string; // nome de quem usa: já vem preenchido em "Quem faz?"
+  onConfirmarResultado: (indicatorId: string) => Promise<boolean>;
 }
 
 export const IndicatorCard: React.FC<IndicatorCardProps> = ({
@@ -52,7 +54,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   onEdit,
   onDeleteAction,
   onDeleteSubTask,
-  userName = ''
+  userName = '',
+  onConfirmarResultado,
 }) => {
   const [isAdding, setIsAdding] = useState(false);
   const [newActionTitle, setNewActionTitle] = useState('');
@@ -63,6 +66,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const [showMenu, setShowMenu] = useState(false);
   const [showCompleted, setShowCompleted] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showConferir, setShowConferir] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Close menu when clicking outside
@@ -115,15 +119,16 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   const missingPlanned = (diff - pendingContribution) * direcao;
   const isUnderPlanned = missingPlanned > 0;
 
-  const dataPrazo = pace.prazo
-    ? parseDateOnly(pace.prazo).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
-    : '';
+  const dataPrazo = pace.prazo ? formatarData(pace.prazo) : '';
   // Frase que explica a situação. O número da meta é a soma das tarefas feitas,
   // então ficar para trás é sempre ter tarefa atrasada.
   const hojeDia = startOfToday().getTime();
   const tarefasVencidas = indicator.actions.filter(a => a.deadline && parseDateOnly(a.deadline).getTime() < hojeDia);
   const vencidasPendentes = tarefasVencidas.filter(a => !a.completed).length;
   const todasFeitas = hasActions && indicator.actions.every(a => a.completed);
+  // PDCA (checar): com tudo feito e a meta batida pelas tarefas, o dono confere se
+  // o resultado veio de verdade. Pede de novo se alguma tarefa foi feita depois.
+  const precisaConferir = precisaConferirResultado(indicator, pace.status);
   let fraseRitmo: string | null = null;
   if (pace.status === 'abaixo') {
     const esperado = pace.expectedNow !== undefined ? formatValue(pace.expectedNow) : '';
@@ -145,7 +150,9 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
       ? 'As tarefas não bastaram para chegar na meta.'
       : 'O prazo acabou e ainda tem tarefa por fazer.';
   } else if (pace.status === 'batida') {
-    fraseRitmo = 'Meta batida!';
+    fraseRitmo = precisaConferir
+      ? 'Você fez todas as tarefas! Confira se o resultado veio de verdade.'
+      : 'Meta batida!';
   }
 
   // Número grande = ponto de partida + o que as tarefas feitas trouxeram.
@@ -187,7 +194,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
         if (t < hoje) title = 'Atrasadas';
         else if (t === hoje) title = 'Hoje';
         else if (t === amanha) title = 'Amanhã';
-        else title = parseDateOnly(action.deadline).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+        else title = formatarData(action.deadline, true);
       }
       const ultimo = grupos[grupos.length - 1];
       if (ultimo && ultimo.title === title) ultimo.actions.push(action);
@@ -203,6 +210,13 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
       indicator={showHelp ? indicator : null}
       onClose={() => setShowHelp(false)}
       onPlanAction={abrirNovaTarefa}
+    />
+    <ConferirResultadoModal
+      indicator={showConferir ? indicator : null}
+      onClose={() => setShowConferir(false)}
+      onConfirmar={onConfirmarResultado}
+      onVerFeitas={() => setShowCompleted(true)}
+      onNovaTarefa={abrirNovaTarefa}
     />
     <div
       data-indicator-id={indicator.id}
@@ -240,12 +254,6 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                   <Edit2 className="w-4 h-4 text-gray-500" /> Editar objetivo
                 </button>
                 <button
-                  onClick={() => { setShowHelp(true); setShowMenu(false); }}
-                  className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
-                >
-                  <LifeBuoy className="w-4 h-4 text-gray-500" /> O que fazer?
-                </button>
-                <button
                   onClick={() => { onDelete(indicator.id); setShowMenu(false); }}
                   className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
                 >
@@ -263,7 +271,10 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               <span className="text-xl font-semibold" title="Ponto de partida + o que as tarefas feitas trouxeram">
                 {formatValue(numeroReal)}
               </span>
-              <span className="text-gray-500"> de {formatValue(indicator.targetValue)}</span>
+              {/* Meta de reduzir: "de" sugeriria subir; mostra "→ meta" */}
+              <span className="text-gray-500">
+                {direcao < 0 ? ' → meta ' : ' de '}{formatValue(indicator.targetValue)}
+              </span>
             </div>
             {pace.prazo && (
               <span
@@ -280,8 +291,16 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
 
           {/* 2. Estou bem? Uma frase só, na cor da situação */}
           {fraseRitmo && (
-            <p className={`mt-2 rounded-md px-2 py-1 text-xs ${pace.status === 'no-ritmo' && isUnderPlanned ? STATUS_ESTILO.abaixo : STATUS_ESTILO[pace.status]}`}>
+            <p className={`mt-2 rounded-md px-2 py-1 text-xs ${precisaConferir ? 'bg-blue-50 text-blue-800' : pace.status === 'no-ritmo' && isUnderPlanned ? STATUS_ESTILO.abaixo : STATUS_ESTILO[pace.status]}`}>
               {fraseRitmo}
+              {precisaConferir && (
+                <>
+                  {' '}
+                  <button type="button" onClick={() => setShowConferir(true)} className="font-semibold underline underline-offset-2">
+                    Conferir
+                  </button>
+                </>
+              )}
               {(pace.status === 'abaixo' || pace.status === 'vencido' || isUnderPlanned) && (
                 <>
                   {' '}

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
-import { parseDateOnly, startOfToday } from '../lib/dates';
+import { parseDateOnly, startOfToday, formatarData } from '../lib/dates';
 
 // Calendário em janelinha, no estilo do Google Tarefas: mês no topo com setas,
 // dias em grade, hoje marcado com contorno e o dia escolhido em azul.
@@ -154,8 +154,7 @@ interface DateChipProps {
   className?: string; // cor/borda (ex.: vermelho quando falta preencher)
 }
 
-export const formatarDataChip = (value: string) =>
-  parseDateOnly(value).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+export const formatarDataChip = (value: string) => formatarData(value, true);
 
 export const DateChip: React.FC<DateChipProps> = ({ value, onChange, pequeno, className }) => {
   const [aberto, setAberto] = useState(false);
