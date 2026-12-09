@@ -59,7 +59,7 @@ export const TEMPLATE_SEGMENTS: TemplateSegment[] = [
   },
   {
     id: 'alimentacao',
-    label: 'Alimentação (restaurante, padaria…)',
+    label: 'Alimentação',
     templates: [
       {
         id: 'alimentacao-faturamento',
@@ -90,7 +90,7 @@ export const TEMPLATE_SEGMENTS: TemplateSegment[] = [
   },
   {
     id: 'servicos',
-    label: 'Serviços (clínica, escritório, salão, oficina…)',
+    label: 'Serviços',
     templates: [
       {
         id: 'servicos-clientes',

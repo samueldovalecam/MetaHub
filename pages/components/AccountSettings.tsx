@@ -50,8 +50,6 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
 
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-8">
-      <h2 className="text-2xl font-semibold text-gray-800 mb-6">Minha Conta</h2>
-
       <form onSubmit={handleSave} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
         <h3 className="text-lg font-medium text-gray-700 mb-4">Seus dados</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -63,8 +61,13 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ user, onUpdate
               required
               value={name}
               onChange={(e) => { setName(e.target.value); setStatus('idle'); }}
+              placeholder="Seu nome"
               className={inputClass}
             />
+            {/* Contas antigas ficaram sem nome; ele é usado em "Quem faz" e no e-mail */}
+            {!user.name?.trim() && (
+              <p className="mt-1 text-xs text-amber-700">Coloque seu nome: ele aparece em "Quem faz" nas tarefas.</p>
+            )}
           </div>
           <div>
             <label htmlFor="conta-email" className="block text-sm font-medium text-gray-500 mb-1">E-mail</label>

@@ -7,12 +7,13 @@ import { buildTemplateActions } from './lib/templateActions';
 import { Sidebar } from './components/Sidebar';
 import { IndicatorCard } from './components/IndicatorCard';
 import { AccountSettings } from './components/AccountSettings';
-import { IndicatorModal, UpgradeModal } from './components/Modals';
+import { IndicatorModal, UpgradeModal, ConfirmModal } from './components/Modals';
+import { objetivoConcluido } from './lib/indicatorStatus';
 // Login import removed as routing handles it
 // import { INITIAL_INDICATORS, INITIAL_USER } from './constants'; // Removed initial data import
 import { INITIAL_USER, STRIPE_CHECKOUT_URL, STRIPE_PORTAL_URL } from './constants';
 import { Indicator, PlanType, UserProfile, IndicatorUnit } from './types';
-import { Menu, Loader2 } from 'lucide-react';
+import { Menu, Loader2, CheckCircle2 } from 'lucide-react';
 import { supabase } from './lib/supabaseClient'; // Import supabase client
 
 import { useAuth } from './context/AuthContext';
@@ -45,6 +46,9 @@ export const Dashboard = () => {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showIndicatorModal, setShowIndicatorModal] = useState(false);
   const [editingIndicator, setEditingIndicator] = useState<Indicator | null>(null);
+  const [confirmar, setConfirmar] = useState<{ titulo: string; texto: string; botao: string; acao: () => void } | null>(null);
+  const [verConcluidos, setVerConcluidos] = useState(false);
+  const [posicaoCelular, setPosicaoCelular] = useState(0);
 
   // Handle screen resize
   useEffect(() => {
@@ -315,20 +319,26 @@ export const Dashboard = () => {
     }
   };
 
-  const handleDeleteIndicator = async (id: string) => {
-    if (confirm('Tem certeza que deseja excluir este objetivo? As tarefas dele também serão apagadas.')) {
-      const { error } = await supabase.from('indicators').delete().eq('id', id);
-      if (error) {
-        console.error('Error deleting indicator:', error);
-        alert('Erro ao excluir o objetivo');
-      } else {
-        const newIndicators = indicators.filter(i => i.id !== id);
-        setIndicators(newIndicators);
-        if (activeIndicatorId === id) {
-          setActiveIndicatorId(newIndicators[0]?.id || null);
+  const handleDeleteIndicator = (id: string) => {
+    const nome = indicators.find(i => i.id === id)?.title || 'este objetivo';
+    setConfirmar({
+      titulo: 'Excluir objetivo?',
+      texto: `"${nome}" e todas as tarefas dele serão apagados. Não dá para desfazer.`,
+      botao: 'Excluir',
+      acao: async () => {
+        const { error } = await supabase.from('indicators').delete().eq('id', id);
+        if (error) {
+          console.error('Error deleting indicator:', error);
+          alert('Erro ao excluir o objetivo');
+        } else {
+          const newIndicators = indicators.filter(i => i.id !== id);
+          setIndicators(newIndicators);
+          if (activeIndicatorId === id) {
+            setActiveIndicatorId(newIndicators[0]?.id || null);
+          }
         }
-      }
-    }
+      },
+    });
   };
 
   const handleEditIndicator = (id: string) => {
@@ -383,17 +393,28 @@ export const Dashboard = () => {
     }
   };
 
-  const handleDeleteAction = async (indicatorId: string, actionId: string) => {
-    if (confirm('Tem certeza que deseja excluir esta tarefa?')) {
-      const { error } = await supabase.from('actions').delete().eq('id', actionId);
-      if (error) {
-        console.error('Error deleting action:', error);
-        alert('Erro ao excluir a tarefa');
-      } else {
-        fetchIndicators();
-      }
-    }
+  const handleDeleteAction = (indicatorId: string, actionId: string) => {
+    const nome = indicators.find(i => i.id === indicatorId)?.actions.find(a => a.id === actionId)?.title || 'esta tarefa';
+    setConfirmar({
+      titulo: 'Excluir tarefa?',
+      texto: `"${nome}" será apagada. Não dá para desfazer.`,
+      botao: 'Excluir',
+      acao: async () => {
+        const { error } = await supabase.from('actions').delete().eq('id', actionId);
+        if (error) {
+          console.error('Error deleting action:', error);
+          alert('Erro ao excluir a tarefa');
+        } else {
+          fetchIndicators();
+        }
+      },
+    });
   };
+
+  // Concluídos (meta batida e conferida) vão para o fim, escondidos até pedir.
+  const abertos = indicators.filter(i => !objetivoConcluido(i));
+  const concluidos = indicators.filter(i => objetivoConcluido(i));
+  const totalCartoes = abertos.length + (verConcluidos ? concluidos.length : 0);
 
   const hojeMs = startOfToday().getTime();
   const totalAtrasadas = indicators.reduce(
@@ -586,6 +607,14 @@ export const Dashboard = () => {
         onSave={handleSaveIndicator}
         initialData={editingIndicator}
       />
+      <ConfirmModal
+        isOpen={!!confirmar}
+        titulo={confirmar?.titulo || ''}
+        texto={confirmar?.texto || ''}
+        botao={confirmar?.botao || ''}
+        onConfirm={() => confirmar?.acao()}
+        onClose={() => setConfirmar(null)}
+      />
 
       {/* Sidebar Overlay (Mobile) */}
       {isSidebarOpen && (
@@ -643,6 +672,12 @@ export const Dashboard = () => {
 
         {/* Content Area */}
         <main className="flex-1 overflow-hidden relative">
+          {/* Celular: em qual cartão está ("3 de 12") */}
+          {currentView === 'board' && indicatorsLoaded && totalCartoes > 1 && (
+            <div className="sm:hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-gray-900/75 text-white text-xs font-medium pointer-events-none">
+              {Math.min(posicaoCelular + 1, totalCartoes)} de {totalCartoes}
+            </div>
+          )}
           {currentView === 'board' && !indicatorsLoaded ? (
             <div className="h-full flex items-center justify-center text-gray-500 gap-2">
               <Loader2 className="w-5 h-5 animate-spin" /> Carregando seus objetivos…
@@ -650,9 +685,18 @@ export const Dashboard = () => {
           ) : currentView === 'board' && indicators.length === 0 ? (
             <EmptyBoard onCreate={handleOpenCreateModal} />
           ) : currentView === 'board' ? (
-            <div ref={boardRef} className="h-full w-full overflow-x-auto overflow-y-hidden p-3 sm:p-6 snap-x snap-mandatory sm:snap-none scroll-px-3">
+            <div
+              ref={boardRef}
+              onScroll={e => {
+                // Celular: um cartão por tela; guarda em qual está para mostrar "3 de 12".
+                const el = e.currentTarget;
+                const card = el.querySelector<HTMLElement>('[data-indicator-id]');
+                if (card) setPosicaoCelular(Math.round(el.scrollLeft / (card.offsetWidth + 12)));
+              }}
+              className="h-full w-full overflow-x-auto overflow-y-hidden p-3 sm:p-6 snap-x snap-mandatory sm:snap-none scroll-px-3"
+            >
               <div className="inline-flex h-full pb-4">
-                {indicators.map(indicator => (
+                {[...abertos, ...(verConcluidos ? concluidos : [])].map(indicator => (
                   <IndicatorCard
                     key={indicator.id}
                     indicator={indicator}
@@ -672,7 +716,7 @@ export const Dashboard = () => {
                 ))}
 
                 {/* Ghost Button for Add */}
-                <div className="w-[calc(100vw-2.25rem)] sm:w-[340px] shrink-0 h-12 mx-1.5 sm:mx-2 snap-start flex items-center justify-center">
+                <div className="w-[calc(100vw-2.25rem)] sm:w-[340px] shrink-0 mx-1.5 sm:mx-2 snap-start flex flex-col items-center gap-3 pt-2">
                   <button
                     onClick={handleOpenCreateModal}
                     className="flex items-center gap-2 text-gray-400 hover:text-blue-600 transition-colors px-4 py-2 rounded-full bg-gray-100 hover:bg-blue-50"
@@ -680,6 +724,16 @@ export const Dashboard = () => {
                     <span className="text-2xl font-light">+</span>
                     <span className="font-medium">Novo objetivo</span>
                   </button>
+                  {/* Objetivos concluídos (meta batida e conferida) ficam guardados aqui */}
+                  {concluidos.length > 0 && (
+                    <button
+                      onClick={() => setVerConcluidos(v => !v)}
+                      className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 px-3 py-1.5 rounded-full hover:bg-gray-100"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-green-600" />
+                      {verConcluidos ? 'Esconder concluídos' : `Ver concluídos (${concluidos.length})`}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

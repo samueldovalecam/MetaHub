@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { IndicatorUnit } from '../types';
 import { X, CheckCircle2, Lock, TrendingUp, Sparkles } from 'lucide-react';
 import { TEMPLATE_SEGMENTS, TemplateAction, IndicatorTemplate } from '../lib/templates';
+import { lerDigitado, mostrarDigitado } from '../lib/numeroDigitado';
 
 // Fecha a janela com a tecla Esc.
 const useCloseOnEscape = (isOpen: boolean, onClose: () => void) => {
@@ -75,12 +76,44 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, onU
   );
 };
 
+// --- CONFIRMAR (no lugar da janelinha do navegador) ---
+interface ConfirmModalProps {
+  isOpen: boolean;
+  titulo: string;
+  texto: string;
+  botao: string;
+  onConfirm: () => void;
+  onClose: () => void;
+}
+
+export const ConfirmModal: React.FC<ConfirmModalProps> = ({ isOpen, titulo, texto, botao, onConfirm, onClose }) => {
+  useCloseOnEscape(isOpen, onClose);
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 animate-in fade-in zoom-in duration-200" onClick={e => e.stopPropagation()}>
+        <h3 className="text-lg font-bold text-gray-800">{titulo}</h3>
+        <p className="mt-2 text-sm text-gray-600">{texto}</p>
+        <div className="mt-6 grid grid-cols-2 gap-2">
+          <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium">
+            Cancelar
+          </button>
+          <button type="button" onClick={() => { onConfirm(); onClose(); }} className="px-4 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium">
+            {botao}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // --- INDICATOR MODAL (CREATE/EDIT) ---
 interface IndicatorData {
   title: string;
   description?: string;
   unit: IndicatorUnit;
   initialValue: number;
+  currentValue?: number; // partida + tarefas feitas
   targetValue: number;
   targetDate?: string;
 }
@@ -124,7 +157,9 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
       setTitle(initialData.title);
       setDescription(initialData.description || '');
       setUnit(initialData.unit);
-      setCurrentValue(initialData.initialValue.toString());
+      // Na edição o campo mostra o valor atual (partida + tarefas feitas);
+      // ao salvar, volta a guardar o ponto de partida (atual - tarefas feitas).
+      setCurrentValue(String(initialData.currentValue ?? initialData.initialValue));
       setTargetValue(initialData.targetValue.toString());
     } else if (isOpen && !initialData) {
       // Reset for create mode
@@ -148,12 +183,13 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (title && currentValue && targetValue && !metaIgual) {
+    if (title && currentValue && targetValue && !metaIgual && !isNaN(Number(currentValue)) && !isNaN(Number(targetValue))) {
+      const feito = initialData ? (initialData.currentValue ?? initialData.initialValue) - initialData.initialValue : 0;
       onSave({
         title,
         description,
         unit,
-        startValue: Number(currentValue),
+        startValue: Number(currentValue) - feito,
         targetValue: Number(targetValue),
         templateActions: !initialData && template && createActions ? template.actions : undefined,
       });
@@ -279,15 +315,13 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                {initialData ? 'Ponto de partida' : 'Quanto é hoje'}
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Qual o valor atual?</label>
               <input
                 required
-                type="number"
-                step="any"
-                value={currentValue}
-                onChange={e => setCurrentValue(e.target.value)}
+                type="text"
+                inputMode="decimal"
+                value={mostrarDigitado(currentValue)}
+                onChange={e => setCurrentValue(lerDigitado(e.target.value))}
                 placeholder="0"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
               />
@@ -296,10 +330,10 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
               <label className="block text-sm font-medium text-gray-700 mb-1">Onde quer chegar (meta)</label>
               <input
                 required
-                type="number"
-                step="any"
-                value={targetValue}
-                onChange={e => setTargetValue(e.target.value)}
+                type="text"
+                inputMode="decimal"
+                value={mostrarDigitado(targetValue)}
+                onChange={e => setTargetValue(lerDigitado(e.target.value))}
                 placeholder="0"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
               />
@@ -309,12 +343,12 @@ export const IndicatorModal: React.FC<IndicatorModalProps> = ({ isOpen, onClose,
 
           {initialData && !metaIgual && (
             <p className="text-xs text-gray-500 -mt-1">
-              O ponto de partida é o número do começo. Se o número caiu (um mês mais fraco, por exemplo), ajuste aqui.
+              Já conta o que as tarefas feitas trouxeram. Se o número mudou (um mês mais fraco, por exemplo), corrija aqui.
             </p>
           )}
 
           {metaIgual && (
-            <p className="text-xs text-red-600 -mt-1">A meta precisa ser diferente de quanto é hoje.</p>
+            <p className="text-xs text-red-600 -mt-1">A meta precisa ser diferente do valor atual.</p>
           )}
 
           <button

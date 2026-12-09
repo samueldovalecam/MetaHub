@@ -17,7 +17,7 @@ const PASSOS = [
   {
     icon: TrendingUp,
     titulo: '3. Acompanhe',
-    texto: 'Marque o que já fez e anote quanto vendeu. O Supgest avisa quando alguma coisa está ficando para trás.',
+    texto: 'Marque o que já fez. O Supgest avisa quando alguma coisa está ficando para trás e mostra o que fazer.',
   },
 ];
 

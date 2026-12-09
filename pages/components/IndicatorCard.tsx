@@ -5,7 +5,7 @@ import { ActionItemComponent } from './ActionItemComponent';
 import { parseDateOnly, startOfToday, formatarData } from '../lib/dates';
 import { ConferirResultadoModal } from './ConferirResultadoModal';
 import { formatIndicatorValue } from '../lib/format';
-import { getIndicatorPace, PaceStatus, precisaConferirResultado } from '../lib/indicatorStatus';
+import { getIndicatorPace, PaceStatus, precisaConferirResultado, semQuemFaz } from '../lib/indicatorStatus';
 import { GoalHelpModal } from './GoalHelpModal';
 import { TaskForm } from './TaskForm';
 import { MoreVertical, CirclePlus, ChevronRight, Trash2, Edit2 } from 'lucide-react';
@@ -129,6 +129,9 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   // PDCA (checar): com tudo feito e a meta batida pelas tarefas, o dono confere se
   // o resultado veio de verdade. Pede de novo se alguma tarefa foi feita depois.
   const precisaConferir = precisaConferirResultado(indicator, pace.status);
+  const semResponsavel = indicator.actions.filter(semQuemFaz).length;
+  // Amarelo também quando falta dizer quem faz alguma tarefa.
+  const alertaNoRitmo = isUnderPlanned || semResponsavel > 0;
   let fraseRitmo: string | null = null;
   if (pace.status === 'abaixo') {
     const esperado = pace.expectedNow !== undefined ? formatValue(pace.expectedNow) : '';
@@ -142,6 +145,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     // o próximo passo (anotar mais uma tarefa) já explica.
     fraseRitmo = isUnderPlanned
       ? 'As tarefas anotadas não bastam para chegar na meta.'
+      : semResponsavel > 0
+      ? (semResponsavel === 1 ? 'Tem 1 tarefa sem quem faz.' : `Tem ${semResponsavel} tarefas sem quem faz.`)
       : pace.ritmoPeloPlano
       ? 'Tudo certo: as tarefas chegam na meta e estão em dia.'
       : 'No ritmo para chegar na meta até o prazo';
@@ -291,7 +296,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
 
           {/* 2. Estou bem? Uma frase só, na cor da situação */}
           {fraseRitmo && (
-            <p className={`mt-2 rounded-md px-2 py-1 text-xs ${precisaConferir ? 'bg-blue-50 text-blue-800' : pace.status === 'no-ritmo' && isUnderPlanned ? STATUS_ESTILO.abaixo : STATUS_ESTILO[pace.status]}`}>
+            <p className={`mt-2 rounded-md px-2 py-1 text-xs ${precisaConferir ? 'bg-blue-50 text-blue-800' : pace.status === 'no-ritmo' && alertaNoRitmo ? STATUS_ESTILO.abaixo : STATUS_ESTILO[pace.status]}`}>
               {fraseRitmo}
               {precisaConferir && (
                 <>
@@ -301,7 +306,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
                   </button>
                 </>
               )}
-              {(pace.status === 'abaixo' || pace.status === 'vencido' || isUnderPlanned) && (
+              {(pace.status === 'abaixo' || pace.status === 'vencido' || isUnderPlanned || (pace.status === 'no-ritmo' && semResponsavel > 0)) && (
                 <>
                   {' '}
                   <button type="button" onClick={() => setShowHelp(true)} className="font-semibold underline underline-offset-2">

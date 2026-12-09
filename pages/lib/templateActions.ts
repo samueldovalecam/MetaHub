@@ -28,8 +28,14 @@ export const buildTemplateActions = (
   const somaAntes = actions.slice(0, -1).reduce((s, a) => s + arredondar(gap * a.share, unit), 0);
   if (actions.length > 1 && arredondar(gap - somaAntes, unit) === 0) actions = actions.slice(0, -1);
   const hoje = startOfToday();
-  const fim = targetDate ? parseDateOnly(targetDate) : null;
-  const diasTotais = fim ? Math.max(Math.round((fim.getTime() - hoje.getTime()) / 86400000), actions.length) : actions.length * 7;
+  // As ideias prontas são metas do mês: as tarefas terminam até o fim do mês.
+  // Se faltar menos de uma semana para o mês acabar, vale o fim do mês seguinte.
+  const fimDoMes = (() => {
+    const f = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+    return (f.getTime() - hoje.getTime()) / 86400000 < 7 ? new Date(hoje.getFullYear(), hoje.getMonth() + 2, 0) : f;
+  })();
+  const fim = targetDate ? parseDateOnly(targetDate) : fimDoMes;
+  const diasTotais = Math.max(Math.round((fim.getTime() - hoje.getTime()) / 86400000), actions.length);
 
   let somado = 0;
   return actions.map((a, i) => {

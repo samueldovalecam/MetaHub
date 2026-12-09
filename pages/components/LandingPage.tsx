@@ -32,8 +32,8 @@ const VARIANTES: Record<string, Variante> = {
             atual: 'R$ 72.400', meta: 'R$ 100.000', falta: 'R$ 27.600', progresso: 0.69,
             tarefas: [
                 { titulo: 'Retomar orçamentos parados', quem: 'Ana', ate: '12/12', valor: 'R$ 12.000', feita: true },
-                { titulo: 'Pedir indicação para clientes', quem: 'Carlos', ate: '18/12', valor: 'R$ 9.000' },
-                { titulo: 'Postar 3 vezes por semana', quem: 'Júlia', ate: '20/12', valor: 'R$ 6.600' },
+                { titulo: 'Pedir indicação para clientes', quem: 'Carlos', ate: '18/12', valor: 'R$ 15.000' },
+                { titulo: 'Postar 3 vezes por semana', quem: 'Júlia', ate: '20/12', valor: 'R$ 12.600' },
             ],
         },
     },
@@ -45,8 +45,8 @@ const VARIANTES: Record<string, Variante> = {
             atual: 'R$ 58.000', meta: 'R$ 80.000', falta: 'R$ 22.000', progresso: 0.72,
             tarefas: [
                 { titulo: 'Retomar 10 orçamentos parados', quem: 'Ana', ate: '12/12', valor: 'R$ 9.000', feita: true },
-                { titulo: 'Oferecer pacote mensal aos clientes', quem: 'Carlos', ate: '18/12', valor: 'R$ 8.000' },
-                { titulo: 'Pedir indicação a clientes satisfeitos', quem: 'Júlia', ate: '20/12', valor: 'R$ 5.000' },
+                { titulo: 'Oferecer pacote mensal aos clientes', quem: 'Carlos', ate: '18/12', valor: 'R$ 12.000' },
+                { titulo: 'Pedir indicação a clientes satisfeitos', quem: 'Júlia', ate: '20/12', valor: 'R$ 10.000' },
             ],
         },
     },
@@ -58,8 +58,8 @@ const VARIANTES: Record<string, Variante> = {
             atual: 'R$ 43.500', meta: 'R$ 60.000', falta: 'R$ 16.500', progresso: 0.7,
             tarefas: [
                 { titulo: 'Montar kits e combos', quem: 'Ana', ate: '12/12', valor: 'R$ 6.000', feita: true },
-                { titulo: 'Oferecer um item a mais no caixa', quem: 'Equipe', ate: '18/12', valor: 'R$ 5.500' },
-                { titulo: 'Chamar clientes antigos no WhatsApp', quem: 'Júlia', ate: '20/12', valor: 'R$ 5.000' },
+                { titulo: 'Oferecer um item a mais no caixa', quem: 'Equipe', ate: '18/12', valor: 'R$ 9.000' },
+                { titulo: 'Chamar clientes antigos no WhatsApp', quem: 'Júlia', ate: '20/12', valor: 'R$ 7.500' },
             ],
         },
     },
@@ -71,8 +71,8 @@ const VARIANTES: Record<string, Variante> = {
             atual: 'R$ 36.200', meta: 'R$ 50.000', falta: 'R$ 13.800', progresso: 0.68,
             tarefas: [
                 { titulo: 'Prato do dia com preço fechado', quem: 'Cozinha', ate: '12/12', valor: 'R$ 5.000', feita: true },
-                { titulo: 'Reforçar o delivery nos apps', quem: 'Carlos', ate: '18/12', valor: 'R$ 5.000' },
-                { titulo: 'Cartão fidelidade', quem: 'Júlia', ate: '20/12', valor: 'R$ 3.800' },
+                { titulo: 'Reforçar o delivery nos apps', quem: 'Carlos', ate: '18/12', valor: 'R$ 7.000' },
+                { titulo: 'Cartão fidelidade', quem: 'Júlia', ate: '20/12', valor: 'R$ 6.800' },
             ],
         },
     },

@@ -38,6 +38,13 @@ export const tarefasNaoBastam = (indicator: Indicator): boolean => {
   return (indicator.targetValue - indicator.currentValue - pendente) * direcao > 0;
 };
 
+// Tarefa por fazer sem o nome de quem faz (as ideias prontas criam com "A definir"
+// quando a conta não tem nome). Toda tarefa precisa de um responsável.
+export const semQuemFaz = (a: Indicator['actions'][number]): boolean => {
+  const r = (a.responsible || '').trim().toLowerCase();
+  return !a.completed && (r === '' || r === 'a definir');
+};
+
 // Cor da situação, igual à frase do cartão (usada no menu lateral).
 export type CorSituacao = 'verde' | 'amarelo' | 'vermelho' | 'azul' | 'cinza';
 export const corSituacao = (indicator: Indicator): CorSituacao => {
@@ -45,7 +52,7 @@ export const corSituacao = (indicator: Indicator): CorSituacao => {
   if (status === 'batida') return precisaConferirResultado(indicator, status) ? 'azul' : 'verde';
   if (status === 'vencido') return 'vermelho';
   if (status === 'abaixo') return 'amarelo';
-  if (status === 'no-ritmo') return tarefasNaoBastam(indicator) ? 'amarelo' : 'verde';
+  if (status === 'no-ritmo') return tarefasNaoBastam(indicator) || indicator.actions.some(semQuemFaz) ? 'amarelo' : 'verde';
   return 'cinza';
 };
 

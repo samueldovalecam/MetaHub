@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { ActionItem, IndicatorUnit } from '../types';
 import { parseDateOnly, startOfToday, formatarData } from '../lib/dates';
 import { TaskForm } from './TaskForm';
+import { semQuemFaz } from '../lib/indicatorStatus';
 import { DateChip } from './DatePicker';
 import { Check, Calendar, Plus, Trash2, X } from 'lucide-react';
 
@@ -127,7 +128,9 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
     const sinal = val < 0 ? '−' : '+';
     const abs = Math.abs(val);
     if (unit === 'currency') {
-      return `${sinal}${abs.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+      // Sem centavos quando o valor é redondo (igual ao número grande do cartão).
+      const casas = Number.isInteger(abs) ? 0 : 2;
+      return `${sinal}${abs.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: casas, maximumFractionDigits: casas })}`;
     }
     if (unit === 'percent') {
       return `${sinal}${abs.toLocaleString('pt-BR')}%`;
@@ -138,6 +141,14 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
   const isDeadlinePassed = action.deadline
     ? parseDateOnly(action.deadline) < startOfToday()
     : false;
+
+  // Quantos dias depois do prazo a tarefa foi feita.
+  const diasDeAtraso = (() => {
+    if (!action.completed || !action.completedAt || !action.deadline) return 0;
+    const f = new Date(action.completedAt);
+    const diaFeita = new Date(f.getFullYear(), f.getMonth(), f.getDate()).getTime();
+    return Math.max(0, Math.round((diaFeita - parseDateOnly(action.deadline).getTime()) / 86400000));
+  })();
 
 
   // Modo edição: abre ao clicar no texto da tarefa (como nas listas de tarefas).
@@ -218,7 +229,8 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
           )}
 
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
-            {action.deadline && !action.completed && (
+            {/* A data já aparece no título do grupo (dia); só as atrasadas, agrupadas juntas, mostram a data */}
+            {action.deadline && !action.completed && isDeadlinePassed && (
               <span
                 className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
                   isDeadlinePassed ? 'border-red-200 text-red-600' : 'border-gray-300 text-gray-600'
@@ -231,9 +243,15 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
             {action.completed && action.completedAt && (
               <span className="text-xs text-gray-400">
                 Feita em {fmtDataHora(action.completedAt)}
+                {/* Feita depois do prazo: fica registrado (atraso adia o resultado) */}
+                {diasDeAtraso > 0 && (
+                  <span className="text-amber-700"> · {diasDeAtraso === 1 ? '1 dia' : `${diasDeAtraso} dias`} de atraso</span>
+                )}
               </span>
             )}
-            {action.responsible && (
+            {semQuemFaz(action) ? (
+              <span className="text-xs font-medium text-amber-700">Sem quem faz</span>
+            ) : action.responsible && (
               <span className="text-xs text-gray-500 truncate max-w-[10rem]">{action.responsible}</span>
             )}
           </div>
@@ -285,8 +303,8 @@ export const ActionItemComponent: React.FC<ActionItemProps> = ({
                   <span className="text-gray-400">
                     {st.responsible ? ` · ${st.responsible}` : ''}
                   </span>
-                  {st.deadline && !st.completed && (
-                    <span className={isSubDeadlinePassed ? 'text-red-600' : 'text-gray-400'}> · {fmtData(st.deadline)}</span>
+                  {st.deadline && (
+                    <span className={isSubDeadlinePassed && !st.completed ? 'text-red-600' : 'text-gray-400'}> · {fmtData(st.deadline)}</span>
                   )}
                 </button>
               </div>

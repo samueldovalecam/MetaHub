@@ -1,5 +1,5 @@
 import { Indicator } from '../types';
-import { getIndicatorPace } from './indicatorStatus';
+import { getIndicatorPace, semQuemFaz } from './indicatorStatus';
 import { parseDateOnly, startOfToday } from './dates';
 import { formatIndicatorValue } from './format';
 
@@ -8,7 +8,7 @@ import { formatIndicatorValue } from './format';
 // Textos curtos e com palavras do dia a dia: quem lê pode não ter costume
 // com gestão nem com textos longos.
 
-export type DiagnosisKind = 'sem-acoes' | 'plano-curto' | 'acoes-atrasadas' | 'ritmo';
+export type DiagnosisKind = 'sem-acoes' | 'plano-curto' | 'acoes-atrasadas' | 'sem-responsavel' | 'ritmo';
 
 export interface DiagnosisItem {
   kind: DiagnosisKind;
@@ -60,6 +60,19 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
         'Pergunte a quem faz: o que está travando?',
         'Se a pessoa não tem tempo, passe para outra.',
         'Se não faz mais sentido, apague.',
+      ],
+    });
+  }
+
+  const semDono = ind.actions.filter(semQuemFaz);
+  if (semDono.length > 0) {
+    itens.push({
+      kind: 'sem-responsavel',
+      titulo: semDono.length === 1 ? '1 tarefa sem quem faz' : `${semDono.length} tarefas sem quem faz`,
+      explicacao: `${semDono.slice(0, 3).map(a => a.title).join(', ')}${semDono.length > 3 ? '…' : ''}.`,
+      passos: [
+        'Abra a tarefa e escreva o nome de quem vai fazer.',
+        'Tarefa sem dono costuma ficar para depois.',
       ],
     });
   }
