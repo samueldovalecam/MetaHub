@@ -266,8 +266,9 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
 
         {/* 1. Onde estou? Número real e meta à esquerda, prazo à direita, barra embaixo */}
         <div className="mt-3">
-          <div className="flex items-baseline justify-between gap-3">
-            <div className="text-sm text-gray-900 truncate min-w-0">
+          {/* Sem "...": se não couber na linha, o prazo desce para a linha de baixo */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <div className="text-sm text-gray-900">
               <span className="text-xl font-semibold" title="Ponto de partida + o que as tarefas feitas trouxeram">
                 {formatValue(numeroReal)}
               </span>

@@ -20,22 +20,28 @@ export const ConferirResultadoModal: React.FC<Props> = ({ indicator, onClose, on
   const [etapa, setEtapa] = useState<'pergunta' | 'sim' | 'nao'>('pergunta');
   const [salvando, setSalvando] = useState(false);
 
+  // Volta para a pergunta só quando abre de novo (não quando os dados recarregam
+  // depois de salvar; antes isso apagava a resposta e voltava para a pergunta).
+  const aberto = !!indicator;
   useEffect(() => {
-    if (!indicator) return;
+    if (!aberto) return;
     setEtapa('pergunta');
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [indicator]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [aberto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!indicator) return null;
   const fmt = (v: number) => formatIndicatorValue(v, indicator.unit);
 
+  // Sim: marca como conferido (sai do menu, vira "Meta batida!").
+  // Não: não marca; ao corrigir quanto as tarefas trouxeram, o cartão mostra o que falta.
   const responder = async (veio: boolean) => {
+    if (!veio) { setEtapa('nao'); return; }
     setSalvando(true);
     const ok = await onConfirmar(indicator.id);
     setSalvando(false);
-    if (ok) setEtapa(veio ? 'sim' : 'nao');
+    if (ok) setEtapa('sim');
   };
 
   const botao = 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-colors';
