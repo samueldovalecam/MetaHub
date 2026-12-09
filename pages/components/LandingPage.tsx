@@ -108,7 +108,7 @@ export const LandingPage = () => {
                             onClick={cadastrar}
                             className="px-4 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-medium"
                         >
-                            Começar grátis
+                            Criar conta
                         </button>
                     </nav>
                 </div>
@@ -129,13 +129,13 @@ export const LandingPage = () => {
                             onClick={cadastrar}
                             className="px-7 py-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base"
                         >
-                            Começar grátis
+                            Criar conta
                         </button>
                         <a href="#como-funciona" className="inline-flex items-center gap-1.5 font-medium text-stone-700 hover:text-stone-900">
                             Ver como funciona <ArrowRight className="w-4 h-4" />
                         </a>
                     </div>
-                    <p className="mt-5 text-sm text-stone-500">Grátis para começar · Sem cartão de crédito · Funciona no celular</p>
+                    <p className="mt-5 text-sm text-stone-500">Sem cartão de crédito · Funciona no celular</p>
                 </div>
 
                 <TelaExemplo tela={v.tela} />
@@ -224,7 +224,7 @@ export const LandingPage = () => {
                             preco="R$ 0"
                             descricao="Para começar"
                             itens={['Até 2 objetivos (ex.: vendas e clientes novos)', 'Tarefas sem limite', 'Ideias prontas e dicas', 'Lembrete toda segunda no e-mail']}
-                            botao="Começar grátis"
+                            botao="Criar conta"
                             onClick={cadastrar}
                         />
                         <Plano
@@ -233,7 +233,7 @@ export const LandingPage = () => {
                             preco="R$ 29"
                             descricao="Para cuidar do negócio inteiro"
                             itens={['Objetivos sem limite', 'Tudo do plano Grátis', 'Cancele quando quiser, sem multa']}
-                            botao="Começar grátis e assinar depois"
+                            botao="Criar conta e assinar depois"
                             onClick={cadastrar}
                         />
                     </div>
@@ -259,7 +259,7 @@ export const LandingPage = () => {
                             Quer faturar mais, mas não sabe por onde começar?
                         </h2>
                         <p className="mt-4 text-stone-300">
-                            Crie sua conta grátis, diga quanto quer faturar e veja o que fazer já nesta semana.
+                            Crie sua conta, diga quanto quer faturar e veja o que fazer já nesta semana.
                         </p>
                     </div>
                     <div>
@@ -267,7 +267,7 @@ export const LandingPage = () => {
                             onClick={cadastrar}
                             className="w-full md:w-auto px-7 py-3.5 rounded-lg bg-white hover:bg-stone-100 text-stone-900 font-semibold"
                         >
-                            Quero começar grátis
+                            Quero criar minha conta
                         </button>
                         <p className="mt-3 text-sm text-stone-400">Sem cartão de crédito · Sem instalar nada</p>
                     </div>
