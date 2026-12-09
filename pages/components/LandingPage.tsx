@@ -196,7 +196,7 @@ export const LandingPage = () => {
                             </div>
                             <ul className="mt-3 space-y-1.5 text-stone-600 list-disc pl-5">
                                 <li>Pergunte a quem faz: o que está travando?</li>
-                                <li>Divida em partes menores, com prazo curto.</li>
+                                <li>Se a pessoa não tem tempo, passe para outra.</li>
                                 <li>Se não faz mais sentido, apague.</li>
                             </ul>
                         </div>

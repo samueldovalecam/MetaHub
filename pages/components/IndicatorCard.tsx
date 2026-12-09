@@ -210,6 +210,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
       indicator={showHelp ? indicator : null}
       onClose={() => setShowHelp(false)}
       onPlanAction={abrirNovaTarefa}
+      onAjustarMeta={() => onEdit(indicator.id)}
     />
     <ConferirResultadoModal
       indicator={showConferir ? indicator : null}

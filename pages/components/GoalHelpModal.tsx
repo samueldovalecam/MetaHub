@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X, LifeBuoy, PlusCircle, CheckCircle2 } from 'lucide-react';
+import { X, LifeBuoy, PlusCircle, CheckCircle2, Edit2 } from 'lucide-react';
 import { Indicator } from '../types';
 import { diagnoseIndicator } from '../lib/diagnosis';
 
@@ -7,11 +7,12 @@ interface GoalHelpModalProps {
   indicator: Indicator | null;
   onClose: () => void;
   onPlanAction: () => void;
+  onAjustarMeta: () => void;
 }
 
 // "Minha meta não está batendo — e agora?": mostra o diagnóstico do indicador
 // e os passos para cada problema encontrado.
-export const GoalHelpModal: React.FC<GoalHelpModalProps> = ({ indicator, onClose, onPlanAction }) => {
+export const GoalHelpModal: React.FC<GoalHelpModalProps> = ({ indicator, onClose, onPlanAction, onAjustarMeta }) => {
   useEffect(() => {
     if (!indicator) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -51,9 +52,12 @@ export const GoalHelpModal: React.FC<GoalHelpModalProps> = ({ indicator, onClose
             {itens.map((item, i) => (
               <li key={item.kind} className="p-4 rounded-xl border border-gray-100 bg-gray-50/60">
                 <div className="flex items-start gap-3">
-                  <span className="w-6 h-6 shrink-0 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center">
-                    {i + 1}
-                  </span>
+                  {/* Número só quando tem mais de um problema */}
+                  {itens.length > 1 && (
+                    <span className="w-6 h-6 shrink-0 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center">
+                      {i + 1}
+                    </span>
+                  )}
                   <div className="min-w-0">
                     <h4 className="font-semibold text-gray-800">{item.titulo}</h4>
                     <p className="text-sm text-gray-600 mt-0.5">{item.explicacao}</p>
@@ -67,13 +71,20 @@ export const GoalHelpModal: React.FC<GoalHelpModalProps> = ({ indicator, onClose
           </ol>
         )}
 
-        <div className="mt-6">
+        <div className="mt-6 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => { onClose(); onAjustarMeta(); }}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+          >
+            <Edit2 className="w-4 h-4" /> Ajustar meta
+          </button>
           <button
             type="button"
             onClick={() => { onClose(); onPlanAction(); }}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
           >
-            <PlusCircle className="w-4 h-4" /> Anotar nova tarefa
+            <PlusCircle className="w-4 h-4" /> Nova tarefa
           </button>
         </div>
       </div>

@@ -46,8 +46,7 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
       explicacao: 'Mesmo fazendo todas, não chega na meta.',
       passos: [
         'Anote mais uma tarefa para cobrir o que falta.',
-        'Ou repita o que já deu certo.',
-        'Se a meta estiver alta demais para o prazo, mude a meta ou o prazo.',
+        'Se a meta está alta demais para o tempo que tem, ajuste a meta.',
       ],
     });
   }
@@ -59,7 +58,7 @@ export const diagnoseIndicator = (ind: Indicator): DiagnosisItem[] => {
       explicacao: `${atrasadas.slice(0, 3).map(a => a.title).join(', ')}${atrasadas.length > 3 ? '…' : ''}.`,
       passos: [
         'Pergunte a quem faz: o que está travando?',
-        'Divida em partes menores, com prazo curto.',
+        'Se a pessoa não tem tempo, passe para outra.',
         'Se não faz mais sentido, apague.',
       ],
     });
