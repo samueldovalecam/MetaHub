@@ -275,7 +275,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
           {/* Sem "...": se não couber na linha, o prazo desce para a linha de baixo */}
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <div className="text-sm text-gray-900">
-              <span className="text-xl font-semibold" title="Ponto de partida + o que as tarefas feitas trouxeram">
+              <span className="text-xl font-semibold" title="Valor atual: o valor do começo + o que as tarefas feitas trouxeram">
                 {formatValue(numeroReal)}
               </span>
               {/* "R$ 5.000 para R$ 6.000": serve para subir e para reduzir */}
