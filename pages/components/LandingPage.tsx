@@ -210,7 +210,7 @@ export const LandingPage = () => {
 
                 <div className="mt-20 border-t border-stone-200 pt-10 grid sm:grid-cols-2 gap-x-10 gap-y-4 text-stone-700">
                     <Item texto="Ideias prontas para comércio, serviços, alimentação e escritório" />
-                    <Item texto="Conversa de fim de mês: o que deu certo, o que não deu e o que fazer agora" />
+                    <Item texto="Cada tarefa com quem faz, até quando e quanto deve trazer" />
                     <Item texto="Lembrete toda segunda no e-mail com as tarefas da semana" />
                     <Item texto="Funciona no navegador do celular, sem instalar nada" />
                 </div>

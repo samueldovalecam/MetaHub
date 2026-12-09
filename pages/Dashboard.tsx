@@ -1,7 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { EmptyBoard } from './components/EmptyBoard';
-import { ReviewModal, ReviewEntry } from './components/ReviewModal';
 import { parseDateOnly } from './lib/dates';
 import { formatIndicatorValue } from './lib/format';
 import { TemplateAction } from './lib/templates';
@@ -14,7 +13,7 @@ import { IndicatorModal, UpgradeModal } from './components/Modals';
 // import { INITIAL_INDICATORS, INITIAL_USER } from './constants'; // Removed initial data import
 import { INITIAL_USER, STRIPE_CHECKOUT_URL, STRIPE_PORTAL_URL } from './constants';
 import { Indicator, PlanType, UserProfile, IndicatorUnit } from './types';
-import { Menu, Loader2, CalendarCheck } from 'lucide-react';
+import { Menu, Loader2 } from 'lucide-react';
 import { supabase } from './lib/supabaseClient'; // Import supabase client
 
 import { useAuth } from './context/AuthContext';
@@ -33,7 +32,6 @@ export const Dashboard = () => {
   });
   const [activeIndicatorId, setActiveIndicatorId] = useState<string | null>(null);
   const [indicatorsLoaded, setIndicatorsLoaded] = useState(false);
-  const [showReview, setShowReview] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
 
   // Leva o quadro até o cartão do indicador escolhido na barra lateral.
@@ -520,30 +518,6 @@ export const Dashboard = () => {
     window.location.href = finalUrl;
   };
 
-  // Conversa do mês: os aprendizados ficam na descrição da próxima tarefa.
-  const handleSaveReview = async (indicatorId: string, entry: ReviewEntry) => {
-    if (!session?.user) return false;
-    const aprendizados = [
-      entry.worked && `Funcionou: ${entry.worked}`,
-      entry.notWorked && `Não funcionou: ${entry.notWorked}`,
-    ].filter(Boolean).join(' | ');
-    if (entry.nextAction) {
-      const { error } = await supabase.from('actions').insert({
-        indicator_id: indicatorId,
-        user_id: session.user.id,
-        title: entry.nextAction.title,
-        description: aprendizados || null,
-        responsible: entry.nextAction.responsible,
-        contribution: entry.nextAction.contribution,
-        deadline: entry.nextAction.deadline,
-        completed: false,
-      });
-      if (error) { console.error('Error saving review action:', error); return false; }
-    }
-    await fetchIndicators();
-    return true;
-  };
-
   // Liga/desliga o resumo semanal por e-mail.
   const handleToggleWeeklySummary = async () => {
     if (!session?.user) return;
@@ -591,12 +565,6 @@ export const Dashboard = () => {
         onSave={handleSaveIndicator}
         initialData={editingIndicator}
       />
-      <ReviewModal
-        isOpen={showReview}
-        indicators={indicators}
-        onClose={() => setShowReview(false)}
-        onSave={handleSaveReview}
-      />
 
       {/* Sidebar Overlay (Mobile) */}
       {isSidebarOpen && (
@@ -643,21 +611,6 @@ export const Dashboard = () => {
             <h1 className="text-xl font-medium text-gray-700">
               {currentView === 'account' ? 'Minha Conta' : 'Meus objetivos'}
             </h1>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {currentView === 'board' && indicators.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowReview(true)}
-                className="relative inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"
-                title="Veja como foi o mês e decida o que fazer agora"
-              >
-                <CalendarCheck className="w-4 h-4" />
-                <span className="hidden sm:inline">Conversa do mês</span>
-                <span className="sm:hidden">Conversa</span>
-              </button>
-            )}
           </div>
         </header>
 
