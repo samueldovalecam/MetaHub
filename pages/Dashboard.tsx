@@ -1,8 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { EmptyBoard } from './components/EmptyBoard';
-import { parseDateOnly } from './lib/dates';
-import { formatIndicatorValue } from './lib/format';
 import { TemplateAction } from './lib/templates';
 import { buildTemplateActions } from './lib/templateActions';
 import { Sidebar } from './components/Sidebar';
