@@ -143,7 +143,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     fraseRitmo = isUnderPlanned
       ? 'As tarefas anotadas não bastam para chegar na meta.'
       : pace.ritmoPeloPlano
-      ? 'Dentro do plano: as tarefas planejadas trazem o resultado esperado'
+      ? 'Tudo certo: as tarefas chegam na meta e estão em dia.'
       : 'No ritmo para chegar na meta até o prazo';
   } else if (pace.status === 'vencido') {
     fraseRitmo = todasFeitas

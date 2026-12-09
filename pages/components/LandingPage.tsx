@@ -181,7 +181,7 @@ export const LandingPage = () => {
                         texto="Marque as tarefas feitas e veja se está no caminho para chegar na meta no prazo. Sem precisar fazer conta."
                     >
                         <div className="space-y-2 max-w-sm">
-                            <Selo cor="verde" texto="Dentro do plano: as tarefas planejadas trazem o resultado esperado" />
+                            <Selo cor="verde" texto="Tudo certo: as tarefas chegam na meta e estão em dia." />
                             <Selo cor="ambar" texto="Tem 1 tarefa atrasada." />
                         </div>
                     </Recurso>
@@ -318,7 +318,7 @@ const TelaExemplo = ({ tela }: { tela: Variante['tela'] }) => (
                     <div className="h-full bg-blue-600 rounded-full" style={{ width: `${Math.round(tela.progresso * 100)}%` }} />
                 </div>
                 <p className="mt-2 rounded-md px-2 py-1 text-xs bg-green-50 text-green-700">
-                    Dentro do plano: as tarefas planejadas trazem o resultado esperado
+                    Tudo certo: as tarefas chegam na meta e estão em dia.
                 </p>
                 <div className="mt-3 flex items-center gap-3 px-1 py-2 text-sm font-medium text-blue-600">
                     <CirclePlus className="w-5 h-5" strokeWidth={1.75} /> Adicionar tarefa

@@ -44,7 +44,7 @@ export const GoalHelpModal: React.FC<GoalHelpModalProps> = ({ indicator, onClose
         {itens.length === 0 ? (
           <div className="flex items-start gap-3 p-4 rounded-xl bg-green-50 text-green-800 text-sm">
             <CheckCircle2 className="w-5 h-5 shrink-0" />
-            <p>Tudo certo: as tarefas planejadas trazem o resultado esperado e estão em dia.</p>
+            <p>Tudo certo: as tarefas chegam na meta e estão em dia.</p>
           </div>
         ) : (
           <ol className="space-y-4">

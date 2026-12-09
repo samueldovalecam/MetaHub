@@ -92,7 +92,7 @@ function situacao(ind: any, estimado: number, hoje: number) {
   if ((meta - estimado - pendenteContrib) * direcao > 0) {
     return { texto: "As tarefas anotadas não bastam para chegar na meta.", cor: AMARELO, prazo };
   }
-  return { texto: "Dentro do plano: as tarefas planejadas trazem o resultado esperado.", cor: VERDE, prazo };
+  return { texto: "Tudo certo: as tarefas chegam na meta e estão em dia.", cor: VERDE, prazo };
 }
 
 function montarEmail(nome: string, indicadores: any[]) {
